@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+
+# Datos personales: nunca subir libretas reales
+datos/privado/
+*.pdf
+!datos/ejemplos/libreta_ficticia.pdf
