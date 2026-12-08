@@ -95,6 +95,11 @@ Archivo oficial de la EPII (ej. `V3_PLAN_DE_FUNCIONAMIENTO_2025-A_EPII_1_20-03-2
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2025 | 1 | 25101 | ÁLGEBRA LINEAL | 4 | A | POR ASIGNAR | AULA(401) | Martes | 10:40 | 13:10 |
 
+**Diferencias vistas en 2026-B (el lector debe aceptar ambos formatos):**
+- La hoja se llama `Hoja1`: no buscar por nombre de hoja, sino la que tenga encabezados `NOMBRE ASIGNATURA`.
+- Encabezados distintos: `CODIGO ` / `CÓDIGO`, `CREDITOS` / `CRÉD.`, `NOMBRE DEL DOCENTE` / `NOMBRE DE DOCENTE(S)` (comparar sin tildes ni espacios).
+- Los códigos de la malla 2025 vienen con 7 dígitos (`2501208`), no 5. La regla "empieza con `25`" sigue valiendo.
+
 ### 4.3 Libreta de notas (PDF) → la sube cada usuario
 
 - Descargada del sistema UNSA. **PDF digital** (no necesita OCR).
