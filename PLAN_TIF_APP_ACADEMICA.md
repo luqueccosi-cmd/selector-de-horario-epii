@@ -59,7 +59,7 @@ plotly
 
 Hay **3 tipos de archivo**. Los oficiales van en `datos/`.
 
-### 4.1 Plan de estudios (malla oficial) → `datos/mallas_2017_2025.xlsx`
+### 4.1 Plan de estudios (malla oficial) → `datos/mallas/mallas_2017_2025.xlsx`
 
 Ya está convertido a Excel desde los PDFs oficiales del Sistema Académico (`plan_438_2017.pdf` y `plan_438_2025.pdf`). Dos hojas: `malla_2025` (71 cursos) y `malla_2017` (69 cursos).
 
@@ -79,7 +79,7 @@ Ya está convertido a Excel desde los PDFs oficiales del Sistema Académico (`pl
 
 Totales: **2025** → 200 créditos obligatorios + 30 de electivos (12 cursos). **2017** → 198 obligatorios + 35 de electivos (14 cursos).
 
-### 4.2 Plan de funcionamiento del semestre → `datos/plan_funcionamiento_2025A.xlsx`
+### 4.2 Plan de funcionamiento del semestre → `datos/planes_funcionamiento/plan_funcionamiento_2025A.xlsx`
 
 Archivo oficial de la EPII (ej. `V3_PLAN_DE_FUNCIONAMIENTO_2025-A_EPII_1_20-03-2025.xlsx`). Cada semestre llega uno nuevo; la app debe aceptar cualquiera con el mismo formato.
 
@@ -211,10 +211,11 @@ tif-app-academica/
 │   ├── horas_libres.py           # módulo 5
 │   └── aulas.py                  # módulo 6
 ├── datos/
-│   ├── mallas_2017_2025.xlsx
-│   ├── plan_funcionamiento_2025A.xlsx
-│   └── ejemplos/
-│       └── libreta_ficticia.pdf  # libreta inventada para pruebas (NO subir libretas reales)
+│   ├── README.md                 # dónde va cada archivo
+│   ├── mallas/mallas_2017_2025.xlsx
+│   ├── planes_funcionamiento/plan_funcionamiento_2025A.xlsx
+│   ├── ejemplos/libreta_ficticia.pdf   # libreta inventada para pruebas
+│   └── privado/libretas/         # libretas reales (NO se suben)
 ├── docs/
 │   ├── base_comun.md
 │   ├── modulo_1.md … modulo_6.md
