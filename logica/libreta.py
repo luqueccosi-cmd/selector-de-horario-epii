@@ -1,0 +1,28 @@
+"""Módulo 1: cálculos sobre la libreta de notas."""
+from logica.utilidades import NOTA_APROBATORIA
+
+
+def cursos_aprobados(libreta):
+    """Recibe la libreta y devuelve solo los cursos con nota aprobatoria."""
+    return libreta[libreta["nota"] >= NOTA_APROBATORIA]
+
+
+def calcular_promedio_ponderado(libreta):
+    """Devuelve la suma de (nota x créditos) entre la suma de créditos."""
+    creditos = libreta["creditos"].sum()
+    if creditos == 0:
+        return 0
+    return (libreta["nota"] * libreta["creditos"]).sum() / creditos
+
+
+def creditos_aprobados(libreta):
+    """Devuelve el total de créditos de los cursos aprobados."""
+    return cursos_aprobados(libreta)["creditos"].sum()
+
+
+def promedio_por_periodo(libreta):
+    """Devuelve una tabla con el promedio ponderado de cada periodo (2025-A, 2025-B...)."""
+    # groupby separa la libreta en un grupo por periodo
+    filas = [{"periodo": periodo, "promedio": round(calcular_promedio_ponderado(grupo), 2)}
+             for periodo, grupo in libreta.groupby("periodo")]
+    return filas
