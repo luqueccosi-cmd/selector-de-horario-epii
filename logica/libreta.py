@@ -1,4 +1,6 @@
 """Módulo 1: cálculos sobre la libreta de notas."""
+import numpy as np
+
 from logica.utilidades import NOTA_APROBATORIA
 
 
@@ -9,10 +11,10 @@ def cursos_aprobados(libreta):
 
 def calcular_promedio_ponderado(libreta):
     """Devuelve la suma de (nota x créditos) entre la suma de créditos."""
-    creditos = libreta["creditos"].sum()
-    if creditos == 0:
+    if libreta["creditos"].sum() == 0:
         return 0
-    return (libreta["nota"] * libreta["creditos"]).sum() / creditos
+    # np.average con weights hace justo ese cálculo: promedio ponderado por créditos
+    return np.average(libreta["nota"], weights=libreta["creditos"])
 
 
 def creditos_aprobados(libreta):

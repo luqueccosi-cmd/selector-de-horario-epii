@@ -3,11 +3,13 @@ import streamlit as st
 
 from bienvenida import mostrar
 from estilo import aplicar_estilo
+from graficos import preparar_estilo
 
 # Se llama una sola vez aquí y vale para todas las páginas
 st.set_page_config(page_title="App académica EPII", page_icon="🎓", layout="wide")
 st.logo("assets/logo.svg", size="large")
 aplicar_estilo()
+preparar_estilo()  # colores de las gráficas de Matplotlib
 
 # Primero la bienvenida; el menú aparece cuando la persona entra
 if not mostrar():

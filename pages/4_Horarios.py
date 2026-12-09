@@ -1,11 +1,10 @@
 """Módulo 4: pantalla Generador de horarios."""
-from datetime import datetime
-
+import matplotlib.pyplot as plt
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 
 from estilo import encabezado, metricas, panel
+from graficos import linea_de_tiempo
 from logica.horarios import (LIMITE_COMBINACIONES, armar_grupos, contar_combinaciones,
                              exportar_excel, generar_horarios, horario_a_tabla, minutos_libres)
 from logica.utilidades import DIAS, hora_a_minutos, normalizar
@@ -94,15 +93,10 @@ if resultado:
                         f"{minutos_libres(horario) / 60:.1f} h libres entre clases")
 
         tabla = pd.DataFrame(horario_a_tabla(horario))
-        # px.timeline necesita fechas: usamos un día cualquiera y solo mostramos la hora
-        tabla["desde"] = tabla["inicio"].map(lambda h: datetime.strptime(f"2000-01-01 {h}", "%Y-%m-%d %H:%M"))
-        tabla["hasta"] = tabla["fin"].map(lambda h: datetime.strptime(f"2000-01-01 {h}", "%Y-%m-%d %H:%M"))
-        grafica = px.timeline(tabla, x_start="desde", x_end="hasta", y="dia", color="curso",
-                              text="grupo", hover_data=["docente", "aula"],
-                              category_orders={"dia": DIAS})
-        grafica.update_yaxes(autorange="reversed", title="")
-        grafica.update_xaxes(tickformat="%H:%M", title="")
-        st.plotly_chart(grafica)
+        figura = linea_de_tiempo([(f.dia, hora_a_minutos(f.inicio), hora_a_minutos(f.fin), f.curso, f.grupo)
+                                  for f in tabla.itertuples()])
+        st.pyplot(figura)
+        plt.close(figura)
         st.dataframe(tabla[["curso", "grupo", "docente", "dia", "inicio", "fin", "aula"]], hide_index=True)
 
         izquierda, derecha = st.columns(2)

@@ -7,7 +7,7 @@ Cada integrante carga su horario y la app muestra los bloques en que **todos** e
 - Conjuntos de Python: `set`, resta `-` y intersección `&`.
 - `openpyxl`: leer la hoja `datos` del Excel que exporta el módulo 4.
 - `pandas`: `DataFrame` y `data_editor` para marcar horas a mano.
-- `plotly.express.imshow`: mapa de calor.
+- `seaborn`: `sns.heatmap` para el mapa de calor, y `numpy` para armar la matriz (en `graficos.py`).
 - `streamlit`: `radio`, `file_uploader`, `data_editor`, `slider`.
 
 ## Flujo

@@ -1,12 +1,14 @@
 """Módulo 5: pantalla Horas libres del grupo."""
+import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 
-from estilo import AZUL, encabezado, metricas, panel
+from estilo import encabezado, metricas, panel
+from graficos import mapa_de_calor
 from logica.horas_libres import (bloques_libres, cuantos_libres, libres_comunes, ocupadas_desde_excel,
                                  ocupadas_desde_horario, ocupadas_desde_tabla)
-from logica.utilidades import DIAS, minutos_a_hora
+from logica.utilidades import DIAS
 
 encabezado("HORARIOS Y AULAS", "Horas libres del grupo",
            "Carga el horario de cada integrante y verás cuándo todos están libres.")
@@ -61,10 +63,7 @@ with panel("Cuándo están todos libres", "calendario"):
 with panel("Mapa de calor: cuántos están libres en cada franja", "mapa"):
     conteo = cuantos_libres(ocupadas)
     minutos = sorted({m for _, m in conteo})
-    matriz = [[conteo[(dia, m)] for dia in DIAS] for m in minutos]
-    mapa = px.imshow(matriz, x=DIAS, y=[minutos_a_hora(m) for m in minutos], zmin=0, zmax=len(ocupadas),
-                     color_continuous_scale=[[0, "#F4F1E8"], [1, AZUL]], aspect="auto", height=700,
-                     labels={"color": "Libres"})
-    mapa.update_yaxes(dtick=6)  # una etiqueta por hora
-    mapa.update_xaxes(side="top")
-    st.plotly_chart(mapa)
+    matriz = np.array([[conteo[(dia, m)] for dia in DIAS] for m in minutos])  # una fila por franja
+    figura = mapa_de_calor(matriz, minutos, len(ocupadas))
+    st.pyplot(figura)
+    plt.close(figura)

@@ -1,13 +1,14 @@
 """Módulo 6: pantalla Aulas libres."""
-from datetime import datetime, time
+from datetime import time
 
+import matplotlib.pyplot as plt
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 
 from estilo import encabezado, metricas, panel
+from graficos import linea_de_tiempo
 from logica.aulas import aulas_libres, horario_aula, tabla_ocupacion
-from logica.utilidades import DIAS, minutos_a_hora
+from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora
 
 encabezado("HORARIOS Y AULAS", "Aulas libres",
            "Elige un día y una hora y te mostramos qué aulas no tienen clase.")
@@ -45,13 +46,8 @@ with panel("Ocupación de un aula", "calendario"):
     if clases.empty:
         st.info("Esta aula no tiene clases.")
     else:
-        # px.timeline necesita fechas: usamos un día cualquiera y solo mostramos la hora
-        grafica_datos = clases.assign(
-            desde=clases["hora_inicio"].map(lambda h: datetime.strptime(f"2000-01-01 {h}", "%Y-%m-%d %H:%M")),
-            hasta=clases["hora_fin"].map(lambda h: datetime.strptime(f"2000-01-01 {h}", "%Y-%m-%d %H:%M")))
-        grafica = px.timeline(grafica_datos, x_start="desde", x_end="hasta", y="dia", color="curso",
-                              text="grupo", category_orders={"dia": DIAS})
-        grafica.update_yaxes(autorange="reversed", title="")
-        grafica.update_xaxes(tickformat="%H:%M", title="")
-        st.plotly_chart(grafica)
+        figura = linea_de_tiempo([(c.dia, hora_a_minutos(c.hora_inicio), hora_a_minutos(c.hora_fin), c.curso, c.grupo)
+                                  for c in clases.itertuples()])
+        st.pyplot(figura)
+        plt.close(figura)
         st.dataframe(clases, hide_index=True)

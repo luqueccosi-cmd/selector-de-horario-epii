@@ -7,7 +7,7 @@ Con los cursos que eliges (y opcionalmente el docente de cada uno), prueba todas
 - `itertools.product`: todas las combinaciones (un grupo por curso).
 - `hay_cruce()`: dos bloques se cruzan si son el mismo día y `inicio_A < fin_B` y `inicio_B < fin_A`.
 - `pandas`: `groupby` para armar los grupos de cada curso.
-- `plotly.express.timeline`: horario semanal a colores.
+- `matplotlib`: `barh` por día para el horario semanal a colores (en `graficos.py`).
 - `openpyxl`: Excel con celdas combinadas y `PatternFill`.
 - `streamlit`: `multiselect`, `selectbox`, `button`, `download_button`, `session_state`.
 

@@ -13,7 +13,7 @@ Cada curso es un nodo (círculo, o rombo si es electivo) en la columna de su sem
 - `aristas_prerrequisitos()`: lista de pares (previo, curso).
 - `cadena_de_cursos()`: recorre los prerrequisitos de los prerrequisitos (recorrido de un grafo con una lista de pendientes).
 - `posiciones_red()`: ordena cada columna cerca de sus prerrequisitos para que se crucen menos líneas.
-- `plotly.graph_objects`: `Scatter` para las líneas y para los nodos.
+- `matplotlib`: `plot` para las líneas y `scatter` para los nodos (en `graficos.py`).
 
 ## Flujo
 1. Cruza la libreta con la malla por nombre normalizado.

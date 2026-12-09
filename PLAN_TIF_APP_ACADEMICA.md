@@ -40,7 +40,9 @@
 | **re** (viene con Python) | Expresiones regulares | Separar cada fila de la libreta en sus campos | `re.match`, `re.findall` |
 | **openpyxl** | Leer/escribir Excel | Leer el plan de funcionamiento (formato especial) y exportar horario con colores | `load_workbook`, `PatternFill` |
 | **itertools** (viene con Python) | Combinaciones | Generar horarios (módulo 4) | `itertools.product` |
-| **Plotly Express** | Gráficas interactivas | Notas por curso, horario semanal, mapa de horas libres | `px.bar`, `px.timeline`, `px.imshow` |
+| **Matplotlib** | Gráficas | Notas por curso, malla, horario semanal | `plt.subplots`, `barh`, `scatter` |
+| **Seaborn** | Mapa de calor | Horas libres del grupo | `sns.heatmap` |
+| **NumPy** | Arreglos y cálculos | Promedio ponderado, matriz de horas libres | `np.average`, `np.array` |
 | **Git + GitHub** | Control de versiones | Trabajar los 6 sin pisarnos | ramas, commits, pull requests |
 | **Streamlit Community Cloud** | Hosting gratis para Streamlit | Publicar la app con un link | se conecta al repo de GitHub |
 
@@ -52,7 +54,9 @@ streamlit
 pandas
 pdfplumber
 openpyxl
-plotly
+numpy
+matplotlib
+seaborn
 ```
 
 ## 4. Datos de entrada
@@ -149,12 +153,12 @@ En la malla 2017 se puede cruzar por código, pero usar la misma función por se
 
 ### Módulo 1 – Mi libreta
 - Entrada: libreta (PDF) subida en Inicio.
-- Muestra: `st.metric` con promedio ponderado, créditos aprobados y n.º de cursos; tabla de cursos; gráfica de barras de nota por curso (Plotly); promedio por periodo si hay varios.
+- Muestra: `st.metric` con promedio ponderado, créditos aprobados y n.º de cursos; tabla de cursos; gráfica de barras de nota por curso (Matplotlib); promedio por periodo si hay varios.
 - Archivo: `pages/1_Mi_libreta.py`, `logica/libreta.py`.
 
 ### Módulo 2 – Malla
 - Entrada: libreta + hoja de la malla detectada.
-- Muestra: malla por semestres (columnas I–X con `st.columns` o una figura Plotly), cada curso coloreado: verde aprobado, azul habilitado, gris bloqueado; electivos marcados. Al elegir un curso: sus prerrequisitos y qué cursos habilita.
+- Muestra: malla por semestres (columnas I–X con `st.columns` o una figura Matplotlib), cada curso coloreado: verde aprobado, azul habilitado, gris bloqueado; electivos marcados. Al elegir un curso: sus prerrequisitos y qué cursos habilita.
 - Créditos aprobados / obligatorios faltantes / electivos aprobados.
 - Permite "simular": marcar cursos como aprobados para ver qué se habilita.
 - Devuelve a `st.session_state["habilitados"]` la lista de cursos habilitados (la usa el módulo 4).
@@ -173,7 +177,7 @@ En la malla 2017 se puede cruzar por código, pero usar la misma función por se
   2. Por curso, elegir docente fijo o "Cualquiera" (`st.selectbox`). Tabla editable para rellenar docentes `POR ASIGNAR`.
   3. Preferencias: día libre, no clases después de cierta hora.
   4. Generar: agrupar por curso → lista de grupos → `itertools.product` → descartar las que tengan `hay_cruce()` o no cumplan preferencias → ordenar por menos horas libres entre clases.
-  5. Mostrar el total probado, el total válido y las **mejores 20** como horario semanal a colores (Plotly `px.timeline` o tabla HTML), con botones anterior/siguiente.
+  5. Mostrar el total probado, el total válido y las **mejores 20** como horario semanal a colores (Matplotlib `barh`), con botones anterior/siguiente.
   6. Exportar la elegida a Excel con colores por curso (openpyxl) y guardarla en `st.session_state["mi_horario"]`.
 - Si las combinaciones posibles superan 200 000, avisar y pedir fijar docentes o quitar cursos.
 - Archivo: `pages/4_Horarios.py`, `logica/horarios.py`.
@@ -181,7 +185,7 @@ En la malla 2017 se puede cruzar por código, pero usar la misma función por se
 ### Módulo 5 – Horas libres del grupo
 - Entrada: horarios de los integrantes. Formas de cargar: (a) "usar mi horario" del módulo 4, (b) subir el Excel exportado por el módulo 4, (c) marcar manualmente en una tabla día × hora.
 - Cálculo: cada horario → conjunto de franjas **ocupadas** (`set` de tuplas `(dia, minuto)`); libres = todas − ocupadas; libres comunes = intersección (`&`) de todos.
-- Muestra: lista de bloques libres comunes (ej. "Martes 14:00–15:40") y un mapa de calor (Plotly `px.imshow`) de cuántos integrantes están libres en cada franja.
+- Muestra: lista de bloques libres comunes (ej. "Martes 14:00–15:40") y un mapa de calor (Seaborn `sns.heatmap`) de cuántos integrantes están libres en cada franja.
 - Archivo: `pages/5_Horas_libres_grupo.py`, `logica/horas_libres.py`.
 
 ### Módulo 6 – Aulas libres

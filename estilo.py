@@ -2,7 +2,6 @@
 from contextlib import contextmanager
 from html import escape
 
-import plotly.express as px
 import streamlit as st
 
 AZUL = "#17345F"
@@ -261,10 +260,8 @@ def estado_dato(cargado, texto):
 
 
 def aplicar_estilo():
-    """Aplica el CSS, la paleta de las gráficas y la tarjeta de datos del menú."""
+    """Aplica el CSS y la tarjeta de datos del menú."""
     st.markdown(CSS, unsafe_allow_html=True)
-    px.defaults.color_discrete_sequence = PALETA
-    px.defaults.template = "plotly_white"
 
     libreta = st.session_state.get("libreta")
     malla = st.session_state.get("malla_anio", 2025)  # la malla siempre está disponible
