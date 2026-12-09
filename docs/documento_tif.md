@@ -425,7 +425,7 @@ Se definió una paleta única (azul institucional, dorado y colores de apoyo) pa
 |---|---|---|
 | Nota por curso (nombres largos) | Barras horizontales | Los nombres largos se leen mejor en el eje vertical |
 | Promedio por periodo | Barras verticales | Pocos periodos, comparación directa |
-| Horario semanal | Barras horizontales por día | Muestra inicio y duración de cada clase |
+| Horario semanal | Tabla de rectángulos (formato de la matrícula) | Es el formato que el estudiante ya conoce |
 
 #### 5.3.4. Ejemplo de gráfico bien y mal diseñado
 
@@ -464,7 +464,7 @@ ejes.bar_label(barras, padding=3)
 
 `[Figura: gráfico «Nota por curso» de la pantalla Mi libreta.]`
 
-El mismo recurso (`barh`) dibuja el **horario semanal**: cada clase es una barra cuyo inicio (`left`) y duración (`width`) salen de los minutos de la clase.
+El **horario semanal** se dibuja con otro recurso de Matplotlib: cada celda de la tabla es un `Rectangle` y cada clase de varias franjas es un rectángulo más alto (celda combinada); los textos se colocan con `ejes.text`. La cuadrícula de datos (una fila por franja, una columna por día) se arma antes con un `DataFrame` de pandas. Así la pantalla reproduce el formato del horario de la matrícula.
 
 ### 5.6. Gráfico de dispersión
 
@@ -628,7 +628,7 @@ Con la **libreta de ejemplo ficticia** (5 cursos aprobados) y la malla 2025:
 ### 8.2. Interpretación de los gráficos
 
 - **Nota por curso:** permite ver de un vistazo qué cursos están por encima o por debajo de la línea aprobatoria.
-- **Horario semanal:** muestra la distribución de las clases en la semana; el espacio vacío entre barras son las horas libres.
+- **Horario semanal:** muestra la distribución de las clases en la semana con el formato de la matrícula; las celdas vacías son las horas libres.
 - **Mapa de calor:** las zonas azules son franjas en que todos están libres; las crema, donde nadie lo está; los tonos intermedios, donde solo algunos coinciden.
 - **Red de la malla:** los cursos verdes son los aprobados, los azules los que se pueden llevar y los grises los bloqueados por prerrequisitos.
 

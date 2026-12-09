@@ -1,13 +1,8 @@
 """Estilo común: se llama una vez desde app.py y vale para todas las páginas."""
 from contextlib import contextmanager
-from datetime import datetime
 from html import escape
-from zoneinfo import ZoneInfo
 
 import streamlit as st
-
-from logica.horarios import franjas_de_bloque
-from logica.utilidades import DIAS, minutos_a_hora
 
 AZUL = "#17345F"
 AZUL_OSCURO = "#0F2748"
@@ -273,56 +268,6 @@ def bonito(nombre):
     palabras = str(nombre).split()
     return " ".join(p if p in ROMANOS else (p.lower() if i else p.capitalize())
                     for i, p in enumerate(palabras))
-
-
-CSS_HORARIO = (
-    "<style>"
-    ".hpdf-caja{max-width:100%;overflow-x:auto;background:white;padding:4px 0 8px}"
-    ".hpdf-titulo{font:600 1.15rem Arial,sans-serif;margin:0 0 6px;color:#222}"
-    ".hpdf-datos{border:2px solid #333;border-radius:3px;padding:6px 10px;margin-bottom:6px;font:.88rem Arial,sans-serif;"
-    "color:#222;display:flex;flex-wrap:wrap;gap:4px 28px}"
-    ".hpdf{border-collapse:collapse;width:100%;table-layout:fixed;font-family:Arial,sans-serif}"
-    ".hpdf th,.hpdf td{border:1.5px solid #333;padding:4px 5px;text-align:center;vertical-align:middle;color:#111}"
-    ".hpdf th{font-size:.9rem;font-weight:700;background:white}"
-    ".hpdf td.hora{width:96px;font-weight:700;font-size:.82rem;white-space:nowrap}"
-    ".hpdf td.clase{font-weight:700;font-size:.82rem;line-height:1.25;background:white}"
-    ".hpdf td.clase small{display:block;font-weight:700;font-size:.78rem}"
-    ".hpdf td.vacia{height:30px}"
-    "@media (max-width:700px){.hpdf{min-width:560px}.hpdf td.clase{font-size:.7rem}}"
-    "</style>")
-
-
-def tabla_horario(horario, nombre="", escuela="INGENIERÍA INDUSTRIAL"):
-    """Devuelve el horario como una tabla HTML igual a la de la matrícula (lunes a viernes, una fila por franja)."""
-    franjas = sorted({f for g in horario for _, ini, fin, _ in g["bloques"] for f in franjas_de_bloque(ini, fin)})
-    inicio_de, tapadas = {}, set()  # inicio_de[(fila, dia)] = (cuántas filas ocupa, grupo, aula)
-    for grupo in horario:
-        for dia, ini, fin, aula in grupo["bloques"]:
-            filas = [k for k, (a, b) in enumerate(franjas) if a >= ini and b <= fin]
-            inicio_de[(filas[0], dia)] = (len(filas), grupo, aula)
-            tapadas.update((k, dia) for k in filas[1:])
-
-    # Todo en una sola línea: Streamlit trata las líneas con sangría o vacías como código
-    filas_html = []
-    for k, (ini, fin) in enumerate(franjas):
-        celdas = [f"<td class='hora'>{minutos_a_hora(ini)}/{minutos_a_hora(fin)}</td>"]
-        for dia in DIAS:
-            if (k, dia) in tapadas:
-                continue
-            if (k, dia) in inicio_de:
-                alto, grupo, aula = inicio_de[(k, dia)]
-                celdas.append(f"<td class='clase' rowspan='{alto}'>{escape(grupo['curso'])}"
-                              f"<small>({escape(aula)}) Grupo {escape(grupo['grupo'])}</small></td>")
-            else:
-                celdas.append("<td class='vacia'></td>")
-        filas_html.append("<tr>" + "".join(celdas) + "</tr>")
-
-    fecha = datetime.now(ZoneInfo("America/Lima")).strftime("%Y/%m/%d")
-    datos = (f"<span><b>NOMBRE:</b> {escape(nombre) or '—'}</span><span><b>ESCUELA:</b> {escape(escuela)}</span>"
-             f"<span><b>FECHA:</b> {fecha}</span>")
-    cabecera = "<tr><th></th>" + "".join(f"<th>{escape(d)}</th>" for d in DIAS) + "</tr>"
-    return (CSS_HORARIO + "<div class='hpdf-caja'><div class='hpdf-titulo'>Horario Personalizado</div>"
-            f"<div class='hpdf-datos'>{datos}</div><table class='hpdf'>{cabecera}{''.join(filas_html)}</table></div>")
 
 
 def estado_dato(cargado, texto):

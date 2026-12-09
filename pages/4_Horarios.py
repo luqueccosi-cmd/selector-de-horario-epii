@@ -1,8 +1,10 @@
 """Módulo 4: pantalla Generador de horarios."""
+import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from estilo import encabezado, metricas, panel, tabla_horario
+from estilo import encabezado, metricas, panel
+from graficos import horario_matricula
 from logica.horarios import (LIMITE_COMBINACIONES, armar_grupos, contar_combinaciones,
                              exportar_excel, generar_horarios, horario_a_tabla, minutos_libres)
 from logica.utilidades import DIAS, hora_a_minutos, normalizar
@@ -91,7 +93,9 @@ if resultado:
                         f"{minutos_libres(horario) / 60:.1f} h libres entre clases")
 
         tabla = pd.DataFrame(horario_a_tabla(horario))
-        st.markdown(tabla_horario(horario, st.session_state.get("nombre", "")), unsafe_allow_html=True)
+        figura = horario_matricula(horario, st.session_state.get("nombre", ""))
+        st.pyplot(figura)
+        plt.close(figura)
         st.dataframe(tabla[["curso", "grupo", "docente", "dia", "inicio", "fin", "aula"]], hide_index=True)
 
         izquierda, derecha = st.columns(2)
