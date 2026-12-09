@@ -47,29 +47,6 @@ def grafico_periodos(periodos):
     return figura
 
 
-def linea_de_tiempo(clases):
-    """Horario semanal. `clases` es una lista de (dia, inicio_min, fin_min, curso, texto)."""
-    cursos = list(dict.fromkeys(c[3] for c in clases))  # sin repetir, en orden
-    colores = {curso: PALETA[i % len(PALETA)] for i, curso in enumerate(cursos)}
-    figura, ejes = plt.subplots(figsize=(10, 3.6 + 0.25 * (len(cursos) // 3)))
-    for dia, inicio, fin, curso, texto in clases:
-        fila = DIAS.index(dia)
-        ejes.barh(fila, fin - inicio, left=inicio, height=0.7, color=colores[curso], edgecolor="white")
-        ejes.text((inicio + fin) / 2, fila, texto, ha="center", va="center", color="white", fontsize=8,
-                  fontweight="bold")
-    primera = min(c[1] for c in clases) // 60 * 60
-    ultima = -(-max(c[2] for c in clases) // 60) * 60  # redondea hacia arriba a la hora
-    ejes.set_xlim(primera, ultima)
-    ejes.set_xticks(range(primera, ultima + 1, 60), [minutos_a_hora(m) for m in range(primera, ultima + 1, 60)])
-    ejes.set_yticks(range(len(DIAS)), DIAS)
-    ejes.invert_yaxis()  # lunes arriba
-    ejes.grid(axis="x", alpha=0.25)
-    ejes.legend(handles=[Patch(color=colores[c], label=bonito(c)) for c in cursos], loc="upper center",
-                bbox_to_anchor=(0.5, -0.1), ncol=3, frameon=False, fontsize=8)
-    figura.tight_layout()
-    return figura
-
-
 def mapa_de_calor(matriz, minutos, integrantes):
     """Mapa de calor con Seaborn. `matriz` tiene una fila por franja y una columna por día."""
     colores = LinearSegmentedColormap.from_list("crema_azul", ["#F4F1E8", AZUL])

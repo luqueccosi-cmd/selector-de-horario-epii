@@ -12,7 +12,7 @@ que reúne la información académica del estudiante: libreta, malla, horarios y
 | **Mi libreta** | Promedio ponderado, créditos y gráfico de notas por curso |
 | **Malla** | Red de cursos y prerrequisitos; qué aprobaste y qué puedes llevar; simulación de cursos aprobados |
 | **¿Qué nota necesito?** | La nota que falta en una evaluación para llegar a la nota deseada |
-| **Horarios** | Combinaciones de grupos sin cruces; descarga en Excel con el formato de la matrícula |
+| **Horarios** | Combinaciones de grupos sin cruces, en tabla de horario con un color por curso; descarga en Excel con el formato de la matrícula |
 | **Horas libres del grupo** | Bloques en que todos los integrantes están libres |
 | **Aulas libres** | Aulas sin clase en un día y hora |
 

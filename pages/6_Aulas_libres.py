@@ -1,12 +1,10 @@
 """Módulo 6: pantalla Aulas libres."""
 from datetime import time
 
-import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from estilo import encabezado, metricas, panel
-from graficos import linea_de_tiempo
+from estilo import encabezado, metricas, mostrar_horario, panel
 from logica.aulas import aulas_libres, horario_aula, tabla_ocupacion
 from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora
 
@@ -46,8 +44,10 @@ with panel("Ocupación de un aula", "calendario"):
     if clases.empty:
         st.info("Esta aula no tiene clases.")
     else:
-        figura = linea_de_tiempo([(c.dia, hora_a_minutos(c.hora_inicio), hora_a_minutos(c.hora_fin), c.curso, c.grupo)
-                                  for c in clases.itertuples()])
-        st.pyplot(figura)
-        plt.close(figura)
+        # mismo formato que Horarios: se arma como un horario con un grupo por (curso, grupo)
+        horario = [{"curso": curso, "grupo": grupo,
+                    "bloques": [(c.dia, hora_a_minutos(c.hora_inicio), hora_a_minutos(c.hora_fin), aula)
+                                for c in parte.itertuples()]}
+                   for (curso, grupo), parte in clases.groupby(["curso", "grupo"])]
+        mostrar_horario(horario, con_aula=False)
         st.dataframe(clases, hide_index=True)

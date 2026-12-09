@@ -124,17 +124,26 @@ def franjas_de_bloque(inicio, fin):
     return franjas
 
 
-def grilla_horario(horario):
-    """Devuelve dos tablas de pandas (filas = franjas de 50 min, columnas = días):
+# Franjas de 50 minutos de la matrícula, igual que en el PDF del horario (con recreos de 10 minutos)
+INICIOS_FRANJAS = ["07:00", "07:50", "08:50", "09:40", "10:40", "11:30", "12:20", "13:10",
+                   "14:00", "14:50", "15:50", "16:40", "17:40", "18:30", "19:20", "20:10"]
+FRANJAS_MATRICULA = [(hora_a_minutos(h), hora_a_minutos(h) + 50) for h in INICIOS_FRANJAS]
+
+
+def grilla_horario(horario, con_aula=True):
+    """Devuelve dos tablas de pandas (filas = franjas de la matrícula, columnas = días):
     `texto` con la clase escrita en su primera franja y `curso` con el nombre del curso en todas sus franjas."""
-    franjas = sorted({f for g in horario for _, ini, fin, _ in g["bloques"] for f in franjas_de_bloque(ini, fin)})
-    etiquetas = [f"{minutos_a_hora(a)}/{minutos_a_hora(b)}" for a, b in franjas]
+    etiquetas = [f"{minutos_a_hora(a)}/{minutos_a_hora(b)}" for a, b in FRANJAS_MATRICULA]
     texto = pd.DataFrame("", index=etiquetas, columns=DIAS)
     curso = pd.DataFrame("", index=etiquetas, columns=DIAS)
     for grupo in horario:
         for dia, ini, fin, aula in grupo["bloques"]:
-            filas = [etiquetas[k] for k, (a, b) in enumerate(franjas) if a >= ini and b <= fin]
-            texto.loc[filas[0], dia] = f"{grupo['curso']} ({aula}) · Grupo {grupo['grupo']}"
+            # la clase ocupa las franjas que se cruzan con [ini, fin)
+            filas = [etiquetas[k] for k, (a, b) in enumerate(FRANJAS_MATRICULA) if a < fin and b > ini]
+            if not filas:
+                continue
+            lugar = f" ({aula})" if con_aula else ""
+            texto.loc[filas[0], dia] = f"{grupo['curso']}{lugar} · Grupo {grupo['grupo']}"
             curso.loc[filas, dia] = grupo["curso"]
     return texto, curso
 

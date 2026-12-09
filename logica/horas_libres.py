@@ -1,7 +1,10 @@
 """Módulo 5: horas en que todos los integrantes del grupo están libres."""
-import openpyxl
+import re
 
-from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora
+import openpyxl
+import pdfplumber
+
+from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora, quitar_tildes
 
 PASO = 10                         # cada franja dura 10 minutos
 INICIO_DIA = hora_a_minutos("07:00")
@@ -37,6 +40,51 @@ def ocupadas_desde_excel(archivo):
         if dia in DIAS:
             clases.append((dia, hora_a_minutos(inicio), hora_a_minutos(fin)))
     return franjas_ocupadas(clases)
+
+
+def clases_desde_pdf(archivo):
+    """Lee el PDF 'Horario Personalizado' de la matrícula y devuelve [(dia, inicio, fin)] en minutos.
+
+    Cada clase es una celda de la tabla: su altura dice cuántas franjas ocupa.
+    No lee el nombre, el C.U.I. ni el DNI.
+    """
+    with pdfplumber.open(archivo) as pdf:
+        pagina = pdf.pages[0]
+        tablas = pagina.find_tables()
+        if not tablas:
+            raise ValueError("No se encontró la tabla del horario en el PDF.")
+        celdas = tablas[0].cells  # cada celda es (x0, arriba, x1, abajo)
+        textos = {celda: (pagina.crop(celda).extract_text() or "").strip() for celda in celdas}
+
+    nombre_de_dia = {quitar_tildes(d).upper(): d for d in DIAS}
+    primera_columna = min(c[0] for c in celdas)
+    dias_por_x, franjas, debajo_de_dias = {}, [], 0
+    for celda, texto in textos.items():
+        dia = nombre_de_dia.get(quitar_tildes(texto).upper())
+        horas = re.fullmatch(r"(\d\d:\d\d)/(\d\d:\d\d)", texto)
+        if dia:
+            dias_por_x[round(celda[0])] = dia
+            debajo_de_dias = max(debajo_de_dias, celda[3])
+        elif horas and celda[0] == primera_columna:
+            franjas.append((celda[1], celda[3], hora_a_minutos(horas[1]), hora_a_minutos(horas[2])))
+    if not dias_por_x or not franjas:
+        raise ValueError("Este PDF no parece un horario de la matrícula.")
+
+    clases = []
+    for celda, texto in textos.items():
+        dia = dias_por_x.get(round(celda[0]))
+        if not dia or not texto or celda[1] < debajo_de_dias - 1:
+            continue
+        # las franjas de la tabla que caen dentro de esta celda
+        dentro = [f for f in franjas if f[0] >= celda[1] - 2 and f[1] <= celda[3] + 2]
+        if dentro:
+            clases.append((dia, min(f[2] for f in dentro), max(f[3] for f in dentro)))
+    return clases
+
+
+def ocupadas_desde_pdf(archivo):
+    """Franjas ocupadas según el PDF del horario de la matrícula."""
+    return franjas_ocupadas(clases_desde_pdf(archivo))
 
 
 def ocupadas_desde_tabla(tabla):

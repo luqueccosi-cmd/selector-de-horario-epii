@@ -6,7 +6,7 @@ import streamlit as st
 
 from estilo import encabezado, metricas, panel
 from graficos import mapa_de_calor
-from logica.horas_libres import (bloques_libres, cuantos_libres, libres_comunes, ocupadas_desde_excel,
+from logica.horas_libres import (bloques_libres, cuantos_libres, libres_comunes, ocupadas_desde_excel, ocupadas_desde_pdf,
                                  ocupadas_desde_horario, ocupadas_desde_tabla)
 from logica.utilidades import DIAS
 
@@ -14,7 +14,7 @@ encabezado("HORARIOS Y AULAS", "Horas libres del grupo",
            "Carga el horario de cada integrante y verás cuándo todos están libres.")
 
 HORAS = [f"{h:02d}:00" for h in range(7, 21)]
-opciones = ["Subir Excel del módulo Horarios", "Marcar a mano"]
+opciones = ["Subir horario (PDF o Excel)", "Marcar a mano"]
 if "mi_horario" in st.session_state:
     opciones.insert(0, "Usar mi horario (módulo Horarios)")
 
@@ -30,8 +30,14 @@ with panel("Integrantes del grupo", "grupo"):
                 if forma.startswith("Usar"):
                     libres = ocupadas_desde_horario(st.session_state["mi_horario"])
                 elif forma.startswith("Subir"):
-                    archivo = st.file_uploader("Excel", type="xlsx", key=f"excel_{i}")
-                    libres = ocupadas_desde_excel(archivo) if archivo else None
+                    archivo = st.file_uploader("Horario de la matrícula (PDF) o Excel de la app", type=["pdf", "xlsx"],
+                                               key=f"archivo_{i}")
+                    if archivo is None:
+                        libres = None
+                    elif archivo.name.lower().endswith(".pdf"):
+                        libres = ocupadas_desde_pdf(archivo)
+                    else:
+                        libres = ocupadas_desde_excel(archivo)
                 else:
                     st.caption("Marca las horas en que tiene clase.")
                     vacia = pd.DataFrame(False, index=HORAS, columns=DIAS)

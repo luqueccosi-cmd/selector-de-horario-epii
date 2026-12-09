@@ -4,6 +4,8 @@ from html import escape
 
 import streamlit as st
 
+from logica.horarios import grilla_horario
+
 AZUL = "#17345F"
 AZUL_OSCURO = "#0F2748"
 DORADO = "#C9A24D"
@@ -292,3 +294,16 @@ def aplicar_estilo():
             + "</div>"
             f"<div class='pie-sidebar'>{DIBUJO_PIE}<br><span>— UNSA —</span></div>",
             unsafe_allow_html=True)
+
+
+SUAVES = ["#DCE6F2", "#F6E9C8", "#DDEBDD", "#F1DADA", "#E6E0F3", "#D8EEEE"]  # un color suave por curso
+
+
+def mostrar_horario(horario, con_aula=True):
+    """Muestra un horario (lista de grupos con bloques) como tabla: franjas en filas, días en columnas."""
+    texto, cursos = grilla_horario(horario, con_aula)
+    nombres = sorted(set(cursos.to_numpy().ravel()) - {""})
+    colores = {curso: SUAVES[i % len(SUAVES)] for i, curso in enumerate(nombres)}
+    pintado = texto.style.apply(lambda _: cursos.map(lambda c: f"background-color: {colores[c]}" if c else ""),
+                                axis=None)
+    st.table(pintado)

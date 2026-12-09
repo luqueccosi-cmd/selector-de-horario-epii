@@ -2,12 +2,10 @@
 import pandas as pd
 import streamlit as st
 
-from estilo import encabezado, metricas, panel
-from logica.horarios import (grilla_horario, LIMITE_COMBINACIONES, armar_grupos, contar_combinaciones,
+from estilo import encabezado, metricas, mostrar_horario, panel
+from logica.horarios import (LIMITE_COMBINACIONES, armar_grupos, contar_combinaciones,
                              exportar_excel, generar_horarios, horario_a_tabla, minutos_libres)
 from logica.utilidades import DIAS, hora_a_minutos, normalizar
-
-SUAVES = ["#DCE6F2", "#F6E9C8", "#DDEBDD", "#F1DADA", "#E6E0F3", "#D8EEEE"]  # un color suave por curso
 
 encabezado("HORARIOS Y AULAS", "Generador de horarios",
            "Elige tus cursos y te mostramos las mejores combinaciones sin cruces.")
@@ -93,13 +91,7 @@ if resultado:
                         f"{minutos_libres(horario) / 60:.1f} h libres entre clases")
 
         tabla = pd.DataFrame(horario_a_tabla(horario))
-        # Tabla de pandas: una fila por franja, una columna por día, cada curso con su color
-        texto, cursos = grilla_horario(horario)
-        nombres = sorted(set(cursos.to_numpy().ravel()) - {""})
-        colores = {c: SUAVES[i % len(SUAVES)] for i, c in enumerate(nombres)}
-        pintado = texto.style.apply(lambda _: cursos.map(lambda c: f"background-color: {colores[c]}" if c else ""),
-                                    axis=None)
-        st.table(pintado)
+        mostrar_horario(horario)
         st.dataframe(tabla[["curso", "grupo", "docente", "dia", "inicio", "fin", "aula"]], hide_index=True)
 
         izquierda, derecha = st.columns(2)
