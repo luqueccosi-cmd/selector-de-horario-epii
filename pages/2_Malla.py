@@ -5,11 +5,13 @@ from logica.lector_plan import leer_malla
 from logica.malla import (cruzar_libreta, cursos_que_habilita, estado_cursos,
                           lista_prerrequisitos, sumar_creditos)
 
-COLORES = {"aprobado": "#2e7d32", "habilitado": "#1565c0", "bloqueado": "#616161"}
+COLORES = {"aprobado": "#4E8F5A", "habilitado": "#3E6FA8", "bloqueado": "#8A94A3"}
 ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+from estilo import aplicar_estilo
 
 st.set_page_config(page_title="Malla", page_icon="🗺️", layout="wide")
-st.title("🗺️ Mi malla")
+aplicar_estilo()
+st.title("Mi malla")
 
 anio = st.session_state.get("malla_anio", 2025)
 malla = leer_malla(anio)

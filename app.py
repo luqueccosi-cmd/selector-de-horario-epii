@@ -6,11 +6,13 @@ import streamlit as st
 from logica.lector_libreta import leer_libreta
 from logica.lector_plan import leer_malla, leer_plan
 from logica.utilidades import detectar_malla
+from estilo import aplicar_estilo
 
 # Configuración de la pestaña del navegador
 st.set_page_config(page_title="App académica EPII", page_icon="🎓", layout="wide")
+aplicar_estilo()
 
-st.title("🎓 App académica EPII – UNSA")
+st.title("App académica EPII – UNSA")
 
 # --- Libreta ---
 st.header("1. Tu libreta de notas")

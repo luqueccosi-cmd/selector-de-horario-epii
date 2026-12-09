@@ -8,9 +8,11 @@ import streamlit as st
 from logica.horarios import (LIMITE_COMBINACIONES, armar_grupos, contar_combinaciones,
                              exportar_excel, generar_horarios, horario_a_tabla, minutos_libres)
 from logica.utilidades import DIAS, hora_a_minutos, normalizar
+from estilo import aplicar_estilo
 
 st.set_page_config(page_title="Horarios", page_icon="🗓️", layout="wide")
-st.title("🗓️ Generador de horarios")
+aplicar_estilo()
+st.title("Generador de horarios")
 
 plan = st.session_state.get("plan")
 if plan is None:

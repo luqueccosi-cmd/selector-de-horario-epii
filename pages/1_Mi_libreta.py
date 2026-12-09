@@ -4,9 +4,11 @@ import streamlit as st
 
 from logica.libreta import (calcular_promedio_ponderado, creditos_aprobados,
                             cursos_aprobados, promedio_por_periodo)
+from estilo import aplicar_estilo
 
 st.set_page_config(page_title="Mi libreta", page_icon="📘", layout="wide")
-st.title("📘 Mi libreta")
+aplicar_estilo()
+st.title("Mi libreta")
 
 # La libreta se sube en Inicio y queda guardada en session_state
 libreta = st.session_state.get("libreta")

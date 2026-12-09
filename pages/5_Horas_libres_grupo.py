@@ -7,9 +7,11 @@ from logica.horas_libres import (INICIO_DIA, PASO, bloques_libres, cuantos_libre
                                  libres_comunes, ocupadas_desde_excel, ocupadas_desde_horario,
                                  ocupadas_desde_tabla)
 from logica.utilidades import DIAS, minutos_a_hora
+from estilo import aplicar_estilo
 
 st.set_page_config(page_title="Horas libres del grupo", page_icon="👥", layout="wide")
-st.title("👥 Horas libres del grupo")
+aplicar_estilo()
+st.title("Horas libres del grupo")
 st.write("Carga el horario de cada integrante y verás cuándo **todos** están libres.")
 
 cantidad = st.number_input("¿Cuántos integrantes?", 2, 8, 2)
