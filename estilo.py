@@ -4,102 +4,173 @@ from html import escape
 import plotly.express as px
 import streamlit as st
 
-AZUL = "#1F3A5F"
-AZUL_OSCURO = "#18253F"   # fondo del menú lateral
-DORADO = "#C8963E"
-DORADO_CLARO = "#F0C575"
+AZUL = "#17345F"
+AZUL_OSCURO = "#0F2748"
+DORADO = "#C9A24D"
+TEXTO = "#1D2B45"
 PALETA = [AZUL, DORADO, "#4F7CAC", "#7A9E7E", "#A65E5E", "#8E7CC3", "#5FA8A8", "#9AA5B1"]
+SERIF = "Georgia, 'Times New Roman', serif"
+
+# Iconos de línea (24x24). Cada uno es el contenido de un <svg>.
+ICONOS = {
+    "libro": "<path d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'/><path d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'/>",
+    "capas": "<path d='m12.8 2.2a2 2 0 0 0-1.6 0L2.6 6.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9a1 1 0 0 0 0-1.8z'/>"
+             "<path d='M2 12a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9A1 1 0 0 0 22 12'/>"
+             "<path d='M2 17a1 1 0 0 0 .6.9l8.6 3.9a2 2 0 0 0 1.6 0l8.6-3.9A1 1 0 0 0 22 17'/>",
+    "meta": "<circle cx='12' cy='12' r='10'/><circle cx='12' cy='12' r='6'/><circle cx='12' cy='12' r='2'/>",
+    "calendario": "<rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/>",
+    "grupo": "<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/>"
+             "<path d='M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8'/>",
+    "puerta": "<path d='M13 4h3a2 2 0 0 1 2 2v14M2 20h3M13 20h9M10 12v.01'/>"
+              "<path d='M13 4.6v16.1a1 1 0 0 1-1.2 1L5 20V5.6a2 2 0 0 1 1.5-1.9l4-1A2 2 0 0 1 13 4.6z'/>",
+    "birrete": "<path d='M21.4 10.9a1 1 0 0 0 0-1.8L12.8 5.2a2 2 0 0 0-1.6 0L2.6 9.1a1 1 0 0 0 0 1.8l8.6 3.9a2 2 0 0 0 1.6 0z'/>"
+               "<path d='M22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5'/>",
+    "barras": "<path d='M12 20V10M18 20V4M6 20v-4'/>",
+    "check": "<path d='M20 6 9 17l-5-5'/>",
+}
+
+
+def icono(nombre, tamano=22, color="currentColor"):
+    """Devuelve el HTML de un icono de línea."""
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{tamano}' height='{tamano}' viewBox='0 0 24 24' "
+            f"fill='none' stroke='{color}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+            f"{ICONOS[nombre]}</svg>")
+
 
 CSS = f"""
 <style>
-/* ---------- Contenido principal ---------- */
-.block-container {{ padding-top: 4.5rem; max-width: 1200px; }}
-h1 {{ color: {AZUL}; font-weight: 700; }}
-h2, h3 {{ color: {AZUL}; }}
+/* ---------- Base ---------- */
+.block-container {{ padding-top: 4.5rem; max-width: 1180px; }}
+h1, h2, h3, [data-testid="stHeading"] * {{ font-family: {SERIF} !important; color: {AZUL}; }}
+h1 {{ font-weight: 700; }}
 
-/* Tarjetas: métricas y contenedores con borde */
-[data-testid="stMetric"] {{
-    background: white; border: 1px solid #DDE2EA; border-left: 4px solid {DORADO};
-    border-radius: 14px; padding: 14px 18px; box-shadow: 0 4px 14px rgba(24,37,63,.06); }}
-[data-testid="stMetricLabel"] {{ color: #5B6675; }}
-[data-testid="stVerticalBlockBorderWrapper"] {{
-    background: white; border-radius: 14px; box-shadow: 0 4px 14px rgba(24,37,63,.06); }}
+[data-testid="stMetric"] {{ background: white; border: 1px solid #E9E5DA; border-radius: 14px;
+    padding: 14px 18px; box-shadow: 0 2px 10px rgba(23,52,95,.05); }}
+[data-testid="stMetricLabel"] {{ color: #6B7585; }}
+[data-testid="stVerticalBlockBorderWrapper"] {{ background: white; border-radius: 14px;
+    border-color: #E9E5DA; box-shadow: 0 2px 10px rgba(23,52,95,.05); }}
 
-/* Banner de bienvenida */
-.hero {{ background: linear-gradient(120deg, {AZUL_OSCURO}, #2F5D94); color: white;
-    border-radius: 18px; padding: 28px 32px; margin-bottom: 1.2rem;
-    box-shadow: 0 10px 24px rgba(24,37,63,.25); }}
-.hero h1 {{ color: white; margin: 0 0 .3rem 0; font-size: 2rem; padding: 0; }}
-.hero p {{ color: #C9D6EA; margin: 0; font-size: 1.05rem; }}
+/* ---------- Banner ---------- */
+.hero {{ position: relative; overflow: hidden; border-radius: 16px; padding: 34px 40px; min-height: 170px;
+    background: linear-gradient(100deg, {AZUL_OSCURO} 0%, #17407A 62%, #1F5596 100%);
+    box-shadow: 0 10px 26px rgba(15,39,72,.22); }}
+.hero .kicker {{ color: #C9D6EA; font-size: .7rem; letter-spacing: .22em; display: flex; align-items: center; gap: 12px; }}
+.hero .kicker i {{ display: inline-block; width: 38px; height: 2px; background: {DORADO}; }}
+.hero .titulo {{ font-family: {SERIF}; color: white; font-size: 2.1rem; line-height: 1.2; margin: .6rem 0 .5rem 0; max-width: 62%; }}
+.hero .sub {{ color: #D5DEEE; max-width: 55%; }}
+.hero svg {{ position: absolute; right: 0; top: 0; height: 100%; width: 46%; }}
 
-/* ---------- Tarjetas del panel ---------- */
-.tarjeta {{ border-radius: 20px; padding: 18px 20px; height: 100%; min-height: 130px; }}
-.t-alta {{ min-height: 264px; }}
-.t-amarillo {{ background: #FFF2C6; }}
-.t-azul {{ background: #D9EEFB; }}
-.t-lila {{ background: #E8DEFA; }}
-.t-blanca {{ background: white; border: 1px solid #E3E7EE; box-shadow: 0 4px 14px rgba(24,37,63,.05); }}
-.t-oscura {{ background: {AZUL_OSCURO}; color: #D5DDEB; }}
-.t-oscura .t-titulo, .t-oscura .t-numero {{ color: white; }}
-.t-titulo {{ font-size: .85rem; font-weight: 600; color: #4A5568; }}
-.t-numero {{ font-size: 2.3rem; font-weight: 700; color: {AZUL_OSCURO}; line-height: 1.15; margin-top: .2rem; }}
-.t-nota {{ font-size: .8rem; color: #6B7686; margin-top: .2rem; }}
-.t-oscura .t-nota {{ color: #9FB0CC; }}
-.t-saludo {{ font-size: 1.35rem; font-weight: 700; color: white; margin-bottom: .4rem; }}
-.barra {{ height: 10px; border-radius: 99px; background: #E3E7EE; overflow: hidden; margin: .7rem 0 .4rem 0; }}
-.barra div {{ height: 100%; background: {DORADO}; border-radius: 99px; }}
-.fila {{ display: flex; justify-content: space-between; gap: 8px; padding: 8px 0;
-    border-bottom: 1px solid #EEF0F4; font-size: .88rem; }}
-.t-oscura .fila {{ border-bottom: 1px solid rgba(255,255,255,.12); }}
-.pildora {{ background: #DCEBFA; color: #1F5FA8; border-radius: 99px; padding: 1px 10px;
+/* ---------- Fila de resumen ---------- */
+.resumen {{ display: flex; align-items: center; gap: 0; margin: 1.2rem 0 .4rem 0; }}
+.resumen .saludo {{ flex: 1.6; padding-right: 20px; }}
+.resumen .saludo .hola {{ font-family: {SERIF}; font-size: 1.6rem; font-weight: 700; color: {AZUL}; }}
+.resumen .saludo .nota {{ color: #5B6675; font-size: .92rem; }}
+.stat {{ flex: 1; display: flex; align-items: center; gap: 12px; padding: 0 22px; border-left: 1px solid #E3DED1; }}
+.stat .ico {{ color: {DORADO}; }}
+.stat .t {{ font-size: .75rem; color: #5B6675; }}
+.stat .v {{ font-size: 1.3rem; font-weight: 700; color: {AZUL}; }}
+.stat .v small {{ font-size: .9rem; font-weight: 500; color: #5B6675; }}
+.barra {{ height: 7px; border-radius: 99px; background: #E4E7EC; overflow: hidden; margin-top: 4px; min-width: 130px; }}
+.barra div {{ height: 100%; background: {AZUL}; border-radius: 99px; }}
+.semestre {{ flex: .8; margin-left: 22px; background: #FBF3E0; border: 1px solid #EBDDB8; border-radius: 12px;
+    padding: 8px 14px; text-align: center; }}
+.semestre .t {{ font-size: .72rem; color: #6B5A2A; }}
+.semestre b {{ font-family: {SERIF}; font-size: 1.1rem; color: {AZUL}; }}
+
+/* ---------- Tarjetas de herramientas (clicables) ---------- */
+.seccion {{ font-family: {SERIF}; font-size: 1.5rem; font-weight: 700; color: {AZUL}; margin: 1.2rem 0 .8rem 0; }}
+[class*="st-key-herr_"] {{ position: relative; background: white; border: 1px solid #E9E5DA; border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(23,52,95,.05); transition: box-shadow .15s, transform .15s; }}
+[class*="st-key-herr_"]:hover {{ box-shadow: 0 8px 20px rgba(23,52,95,.13); transform: translateY(-2px); }}
+[class*="st-key-herr_"] a {{ position: absolute; inset: 0; opacity: 0; z-index: 5; }}
+.herr {{ display: flex; align-items: center; gap: 14px; padding: 16px 18px; }}
+.herr .caja {{ width: 46px; height: 46px; border-radius: 12px; background: #EAF0F8; color: {AZUL};
+    display: flex; align-items: center; justify-content: center; flex: none; }}
+.herr .nombre {{ font-family: {SERIF}; font-size: 1.1rem; font-weight: 700; color: {AZUL}; }}
+.herr .desc {{ font-size: .8rem; color: #5B6675; }}
+.herr .flecha {{ margin-left: auto; color: {DORADO}; font-size: 1.4rem; }}
+
+/* ---------- Tarjetas inferiores ---------- */
+.panel {{ background: white; border: 1px solid #E9E5DA; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(23,52,95,.05); height: 100%; }}
+.panel .cab {{ background: {AZUL}; color: white; padding: 13px 18px; display: flex; align-items: center; gap: 10px;
+    font-family: {SERIF}; font-size: 1.05rem; font-weight: 700; }}
+.panel .cab svg {{ color: {DORADO}; }}
+.panel.clara .cab {{ background: white; color: {AZUL}; border-bottom: 2px solid #EBDDB8; }}
+.panel .cuerpo {{ padding: 6px 18px 14px 18px; }}
+.clase {{ display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EFEBE0; }}
+.clase:last-child {{ border-bottom: 0; }}
+.clase .dia {{ background: #F4F1E8; border-radius: 10px; width: 46px; padding: 4px 0; text-align: center; flex: none; }}
+.clase .dia small {{ display: block; font-size: .65rem; color: #6B7585; }}
+.clase .dia b {{ font-size: 1.05rem; color: {AZUL}; }}
+.clase .tit {{ font-weight: 600; font-size: .9rem; color: {TEXTO}; }}
+.clase .det {{ font-size: .78rem; color: #6B7585; }}
+.pildora {{ margin-left: auto; background: #FBF3E0; color: #7A6320; border-radius: 99px; padding: 2px 12px;
     font-size: .72rem; font-weight: 600; white-space: nowrap; }}
+.vacio {{ color: #6B7585; font-size: .9rem; padding: 14px 0; }}
+.avance {{ display: flex; align-items: center; gap: 22px; padding: 18px; }}
+.dona {{ position: relative; width: 140px; height: 140px; border-radius: 50%; flex: none;
+    background: conic-gradient({AZUL} calc(var(--p) * 1%), #E4E7EC 0); }}
+.dona div {{ position: absolute; inset: 15px; background: white; border-radius: 50%; display: flex;
+    flex-direction: column; align-items: center; justify-content: center; }}
+.dona b {{ font-family: {SERIF}; font-size: 1.7rem; color: {AZUL}; }}
+.dona span {{ font-size: .7rem; color: #6B7585; }}
+.datos {{ flex: 1; border-left: 1px solid #E3DED1; padding-left: 18px; }}
+.datos .f {{ display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: .88rem; color: {TEXTO}; }}
+.datos .f svg {{ color: {DORADO}; }}
+.datos .f b {{ margin-left: auto; color: {AZUL}; }}
+.st-key-proximas {{ position: relative; }}
+.st-key-proximas a {{ position: absolute; top: 12px; right: 18px; z-index: 5; color: {DORADO} !important; font-size: .85rem; }}
+.st-key-proximas a * {{ color: #E3C478 !important; }}
 
-/* ---------- Menú lateral oscuro ---------- */
-[data-testid="stSidebar"] {{
-    background: {AZUL_OSCURO}; border-radius: 0 26px 26px 0;
-    box-shadow: 6px 0 24px rgba(24,37,63,.18); }}
-[data-testid="stSidebar"] * {{ color: #C9D3E3; }}
-
-/* Títulos de sección del menú */
-[data-testid="stSidebarNav"] span[data-testid="stNavSectionHeader"],
-[data-testid="stSidebarNav"] header {{
-    color: #7F90AE !important; text-transform: uppercase; font-size: .7rem;
-    letter-spacing: .08em; margin-top: .8rem; }}
-
-/* Cada opción: píldora redondeada */
-[data-testid="stSidebarNav"] a {{
-    border-radius: 12px; padding: .55rem .8rem; margin: 2px 0; transition: background .15s; }}
-[data-testid="stSidebarNav"] a:hover {{ background: rgba(255,255,255,.08); }}
-
-/* Opción activa: resaltada en dorado */
-[data-testid="stSidebarNav"] a[aria-current="page"] {{ background: rgba(200,150,62,.20); }}
-[data-testid="stSidebarNav"] a[aria-current="page"] * {{ color: {DORADO_CLARO} !important; font-weight: 600; }}
-
-/* Tarjeta "Datos cargados" */
-.tarjeta-datos {{ background: rgba(255,255,255,.07); border-radius: 16px;
-    padding: 14px 16px; margin-top: 1rem; font-size: .9rem; line-height: 1.9; }}
-.tarjeta-datos b {{ color: white; display: block; margin-bottom: .2rem; }}
-.tarjeta-datos .si {{ color: #7FD19A; }}
-.tarjeta-datos .no {{ color: #8795AE; }}
+/* ---------- Menú lateral claro ---------- */
+[data-testid="stSidebarHeader"] {{ height: auto; padding: 1.2rem 1rem .4rem 1rem; }}
+[data-testid="stSidebarHeader"] img, img[data-testid="stLogo"] {{ height: 3.4rem !important; max-width: none !important; }}
+[data-testid="stSidebar"] {{ background: #FCFBF8; border-right: 1px solid #ECE8DE; }}
+[data-testid="stSidebar"] * {{ color: {TEXTO}; }}
+[data-testid="stSidebarNav"] span[data-testid="stNavSectionHeader"], [data-testid="stSidebarNav"] header {{
+    color: #8A93A5 !important; text-transform: uppercase; font-size: .68rem; letter-spacing: .1em; margin-top: .9rem; }}
+[data-testid="stSidebarNav"] a {{ border-radius: 12px; padding: .55rem .8rem; margin: 2px 0; transition: background .15s; }}
+[data-testid="stSidebarNav"] a:hover {{ background: #F1EEE6; }}
+[data-testid="stSidebarNav"] a[aria-current="page"] {{ background: {AZUL}; box-shadow: 0 4px 10px rgba(23,52,95,.25); }}
+[data-testid="stSidebarNav"] a[aria-current="page"] * {{ color: white !important; font-weight: 600; }}
+.tarjeta-datos {{ background: white; border: 1px solid #E9E5DA; border-radius: 14px; padding: 12px 14px;
+    margin-top: 1rem; font-size: .85rem; line-height: 1.8; }}
+.tarjeta-datos b {{ display: block; color: {AZUL}; margin-bottom: .1rem; }}
+.tarjeta-datos .si {{ color: #3E8E5A; }}
+.tarjeta-datos .no {{ color: #A0A8B5; }}
+.pie-sidebar {{ position: fixed; bottom: 0; left: 0; width: 244px; text-align: center; padding-bottom: 14px;
+    pointer-events: none; }}
+.pie-sidebar span {{ font-family: {SERIF}; letter-spacing: .3em; font-size: .8rem; color: #B49A5B; }}
 </style>
 """
 
+# Dibujo propio (volcán y edificio) para el banner y el pie del menú
+DIBUJO_BANNER = (
+    "<svg viewBox='0 0 400 200' preserveAspectRatio='xMaxYMid slice' xmlns='http://www.w3.org/2000/svg'>"
+    "<path d='M180 0 Q330 20 400 150' fill='none' stroke='#C9A24D' stroke-width='2.5' opacity='.9'/>"
+    "<path d='M205 0 Q345 30 400 120' fill='none' stroke='#C9A24D' stroke-width='1' opacity='.5'/>"
+    "<g fill='rgba(255,255,255,.10)'><rect x='225' y='88' width='175' height='112'/>"
+    "<rect x='255' y='62' width='145' height='26'/></g>"
+    "<g stroke='rgba(255,255,255,.28)' stroke-width='1.5'>"
+    + "".join(f"<line x1='{x}' y1='92' x2='{x}' y2='200'/>" for x in range(240, 400, 20))
+    + "<line x1='225' y1='120' x2='400' y2='120'/><line x1='225' y1='150' x2='400' y2='150'/></g>"
+    "<path d='M40 200 L110 120 L135 138 L165 96 L215 200 Z' fill='rgba(255,255,255,.06)'/></svg>")
+DIBUJO_PIE = (
+    "<svg viewBox='0 0 240 70' width='200' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='#D9C9A0' stroke-width='1.6'>"
+    "<path d='M10 62 L70 40 L100 14 L116 8 L132 14 L162 40 L230 62'/>"
+    "<path d='M104 20 L116 28 L128 20' /><path d='M10 62 H230'/></svg>")
 
-def estado(cargado, texto):
-    """Devuelve una línea HTML con un punto verde (cargado) o gris (falta)."""
-    clase, punto = ("si", "●") if cargado else ("no", "○")
-    return f"<span class='{clase}'>{punto}</span> {texto}<br>"
+
+def hero(kicker, titulo, subtitulo):
+    """Devuelve el HTML del banner azul de la parte superior."""
+    return (f"<div class='hero'>{DIBUJO_BANNER}<div class='kicker'>{escape(kicker)}<i></i></div>"
+            f"<div class='titulo'>{escape(titulo)}</div><div class='sub'>{escape(subtitulo)}</div></div>")
 
 
-def tarjeta(color, titulo, numero="", nota="", extra="", alta=False):
-    """Devuelve el HTML de una tarjeta. color: amarillo, azul, lila, blanca u oscura.
-
-    Los textos se escapan para que un archivo con HTML no pueda alterar la página.
-    """
-    return (f"<div class='tarjeta t-{color}{' t-alta' if alta else ''}'><div class='t-titulo'>{escape(str(titulo))}</div>"
-            + (f"<div class='t-numero'>{escape(str(numero))}</div>" if numero != "" else "")
-            + (f"<div class='t-nota'>{escape(str(nota))}</div>" if nota else "")
-            + extra + "</div>")
+def barra(porcentaje):
+    """Devuelve el HTML de una barra de progreso (0 a 100)."""
+    return f"<div class='barra'><div style='width:{max(0, min(100, porcentaje)):.0f}%'></div></div>"
 
 
 ROMANOS = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "(E)"}
@@ -112,13 +183,14 @@ def bonito(nombre):
                     for i, p in enumerate(palabras))
 
 
-def barra(porcentaje):
-    """Devuelve el HTML de una barra de progreso (0 a 100)."""
-    return f"<div class='barra'><div style='width:{max(0, min(100, porcentaje)):.0f}%'></div></div>"
+def estado_dato(cargado, texto):
+    """Devuelve una línea HTML con un punto verde (cargado) o gris (falta)."""
+    clase, punto = ("si", "●") if cargado else ("no", "○")
+    return f"<span class='{clase}'>{punto}</span> {escape(texto)}<br>"
 
 
 def aplicar_estilo():
-    """Aplica el CSS, la paleta de las gráficas y la tarjeta de datos cargados del menú."""
+    """Aplica el CSS, la paleta de las gráficas y la tarjeta de datos del menú."""
     st.markdown(CSS, unsafe_allow_html=True)
     px.defaults.color_discrete_sequence = PALETA
     px.defaults.template = "plotly_white"
@@ -129,7 +201,9 @@ def aplicar_estilo():
     with st.sidebar:
         st.markdown(
             "<div class='tarjeta-datos'><b>Datos cargados</b>"
-            + estado(libreta is not None, "Libreta" + (f" ({len(libreta)} cursos)" if libreta is not None else ""))
-            + estado(True, f"Malla {malla}")
-            + estado(plan is not None, "Plan de funcionamiento")
-            + "</div>", unsafe_allow_html=True)
+            + estado_dato(libreta is not None, "Libreta" + (f" ({len(libreta)} cursos)" if libreta is not None else ""))
+            + estado_dato(True, f"Malla {malla}")
+            + estado_dato(plan is not None, "Plan de funcionamiento")
+            + "</div>"
+            f"<div class='pie-sidebar'>{DIBUJO_PIE}<br><span>— UNSA —</span></div>",
+            unsafe_allow_html=True)

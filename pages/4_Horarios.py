@@ -33,8 +33,10 @@ cursos = [normalizar(nombre) for nombre in elegidos]  # de vuelta al nombre norm
 
 # --- 2. Docentes ---
 docentes = {}
-if cursos:
-    st.header("2. ¿Con qué docente?")
+st.header("2. ¿Con qué docente?")
+if not cursos:
+    st.caption("Elige al menos un curso para escoger el docente de cada uno.")
+else:
     columnas = st.columns(3)
     for i, curso in enumerate(cursos):
         lista = sorted(plan.loc[plan["curso"].map(normalizar) == curso, "docente"].unique())

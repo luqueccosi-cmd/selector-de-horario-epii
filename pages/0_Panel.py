@@ -1,20 +1,19 @@
-"""Panel: resumen de tu avance, tu horario de hoy y los cursos que puedes llevar."""
-from datetime import datetime
+"""Inicio: resumen de tu avance, herramientas y próximas clases."""
+import re
+from datetime import datetime, timedelta
+from html import escape
 from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from estilo import barra, bonito, tarjeta
-from logica.aulas import aulas_libres
+from estilo import barra, bonito, hero, icono
 from logica.lector_plan import leer_malla
-from logica.libreta import calcular_promedio_ponderado
 from logica.malla import cruzar_libreta, resumen_avance
 from logica.utilidades import DIAS, minutos_a_hora
 
 estado = st.session_state
 # La hora se toma de Lima: en la nube el servidor usa otra zona horaria
 ahora = datetime.now(ZoneInfo("America/Lima"))
-saludo = "Buenos días" if ahora.hour < 12 else "Buenas tardes" if ahora.hour < 19 else "Buenas noches"
 nombre = estado.get("nombre", "")
 
 libreta = estado.get("libreta")
@@ -30,90 +29,86 @@ avance = resumen_avance(malla, aprobados)
 habilitados = avance["habilitados"]
 estado["habilitados"] = list(habilitados["curso"])  # los usa el módulo de Horarios
 
-st.title("Panel")
-
-# ---------- Fila 1: saludo y tres números ----------
-col_saludo, col_a, col_b, col_c = st.columns([1.5, 1, 1, 1])
-if libreta is None:
-    texto = "Aún no cargaste tu libreta. Cárgala para ver tu promedio, tu avance y los cursos que puedes llevar."
-else:
-    texto = (f"Llevas {avance['creditos_aprobados']} créditos aprobados. "
-             f"Puedes llevar {len(habilitados)} cursos este semestre.")
-col_saludo.markdown(tarjeta("oscura", "", extra=(
-    f"<div class='t-saludo'>{saludo}{', ' + nombre if nombre else ''}</div><div class='t-nota'>{texto}</div>")),
-    unsafe_allow_html=True)
-promedio = f"{calcular_promedio_ponderado(libreta):.2f}" if libreta is not None else "–"
-col_a.markdown(tarjeta("amarillo", "Promedio ponderado", promedio, "Todas tus notas"), unsafe_allow_html=True)
-col_b.markdown(tarjeta("azul", "Créditos aprobados", avance["creditos_aprobados"], f"Malla {anio}"),
-               unsafe_allow_html=True)
-col_c.markdown(tarjeta("lila", "Cursos que puedes llevar", len(habilitados), "Según tus prerrequisitos"),
-               unsafe_allow_html=True)
-if libreta is None:
-    st.page_link("inicio.py", label="Cargar mi libreta", icon=":material/upload_file:")
-
-st.write("")
-
-# ---------- Fila 2: números pequeños, avance y hoy ----------
-col_mini, col_avance, col_hoy = st.columns([1.2, 1, 1.2])
-with col_mini:
-    arriba, abajo = st.columns(2), st.columns(2)
-    arriba[0].markdown(tarjeta("oscura", "Cursos aprobados", avance["cursos_aprobados"]), unsafe_allow_html=True)
-    arriba[1].markdown(tarjeta("blanca", "Electivos (créditos)", avance["electivos_aprobados"]), unsafe_allow_html=True)
-    faltan = avance["obligatorios_total"] - avance["obligatorios_hechos"]
-    abajo[0].markdown(tarjeta("blanca", "Obligatorios que faltan", faltan), unsafe_allow_html=True)
-    plan = estado.get("plan")
-    abajo[1].markdown(tarjeta("blanca", "Cursos con horario", plan["codigo"].nunique() if plan is not None else "–"),
-                      unsafe_allow_html=True)
-
 porcentaje = 100 * avance["obligatorios_hechos"] / avance["obligatorios_total"]
-col_avance.markdown(tarjeta("blanca", "Avance de la carrera", f"{porcentaje:.0f}%",
-                            f"{avance['obligatorios_hechos']} de {avance['obligatorios_total']} créditos obligatorios",
-                            extra=barra(porcentaje), alta=True), unsafe_allow_html=True)
+semestre = re.search(r"(\d{4})([AB])", estado.get("plan_archivo") or "")
+semestre_actual = f"{semestre.group(1)}-{semestre.group(2)}" if semestre else "–"
 
-# Tarjeta "Hoy": clases del horario elegido, o aulas libres ahora
-hoy = DIAS[ahora.weekday()] if ahora.weekday() < 5 else None
-filas = ""
-if hoy is None:
-    titulo, filas = "Hoy", "<div class='t-nota'>Es fin de semana: no hay clases.</div>"
-elif estado.get("mi_horario"):
-    titulo = f"Tus clases de hoy ({hoy})"
-    clases = sorted((ini, fin, g["curso"], aula) for g in estado["mi_horario"]
-                    for dia, ini, fin, aula in g["bloques"] if dia == hoy)
-    filas = "".join(f"<div class='fila'><span>{minutos_a_hora(i)}–{minutos_a_hora(f)}</span>"
-                    f"<span>{bonito(c)}</span></div>" for i, f, c, _ in clases) or \
-            "<div class='t-nota'>No tienes clases hoy.</div>"
+# ---------- Banner ----------
+st.markdown(hero("PLATAFORMA ACADÉMICA", "Tu vida académica en Ingeniería Industrial",
+                 "Organiza tus cursos, horarios y recursos académicos en un solo lugar."),
+            unsafe_allow_html=True)
+
+# ---------- Saludo y resumen ----------
+if libreta is None:
+    nota = "Carga tu libreta en «Cargar datos» para ver tu avance."
 else:
-    titulo = "Aulas libres ahora"
-    filas = "<div class='t-nota'>Elige y guarda un horario en la página Horarios para ver tus clases de hoy.</div>"
-    if plan is not None:
-        try:
-            filas = (f"<div class='t-numero'>{len(aulas_libres(plan, hoy, ahora.hour * 60 + ahora.minute // 10 * 10, 60))}"
-                     "</div><div class='t-nota'>aulas libres la próxima hora</div>" + filas)
-        except ValueError:
-            pass  # fuera del horario de clases
-col_hoy.markdown(tarjeta("oscura", titulo, extra=filas, alta=True), unsafe_allow_html=True)
+    nota = "Aquí tienes un resumen de tu avance y tus herramientas académicas."
+st.markdown(
+    "<div class='resumen'>"
+    f"<div class='saludo'><div class='hola'>¡Hola{', ' + escape(nombre) if nombre else ''}! 👋</div>"
+    f"<div class='nota'>{nota}</div></div>"
+    f"<div class='stat'><span class='ico'>{icono('birrete', 30)}</span><div><div class='t'>Avance de malla</div>"
+    f"<div class='v'>{porcentaje:.0f} %</div>{barra(porcentaje)}</div></div>"
+    f"<div class='stat'><span class='ico'>{icono('capas', 30)}</span><div><div class='t'>Créditos acumulados</div>"
+    f"<div class='v'>{avance['creditos_aprobados']} <small>/ {avance['obligatorios_total']}</small></div>"
+    f"{barra(100 * avance['creditos_aprobados'] / avance['obligatorios_total'])}</div></div>"
+    f"<div class='semestre'><div class='t'>Semestre del plan</div><b>{escape(semestre_actual)}</b></div>"
+    "</div>", unsafe_allow_html=True)
+
+# ---------- Herramientas (cada tarjeta entera es un enlace) ----------
+st.markdown("<div class='seccion'>Tus herramientas académicas</div>", unsafe_allow_html=True)
+HERRAMIENTAS = [
+    ("pages/1_Mi_libreta.py", "Mi libreta", "Promedio, créditos y notas de tus cursos.", "libro"),
+    ("pages/2_Malla.py", "Malla", "Consulta el plan de estudios y tus avances.", "capas"),
+    ("pages/3_Que_nota_necesito.py", "¿Qué nota necesito?", "Calcula la nota que te falta para aprobar.", "meta"),
+    ("pages/4_Horarios.py", "Horarios", "Combinaciones de cursos sin cruces.", "calendario"),
+    ("pages/5_Horas_libres_grupo.py", "Horas libres", "Cuándo reunirte con tu grupo.", "grupo"),
+    ("pages/6_Aulas_libres.py", "Aulas libres", "Dónde estudiar ahora.", "puerta"),
+]
+for fila in range(0, 6, 3):
+    for columna, (ruta, titulo, descripcion, ico) in zip(st.columns(3), HERRAMIENTAS[fila:fila + 3]):
+        with columna.container(key=f"herr_{ruta[6]}"):
+            st.markdown(f"<div class='herr'><div class='caja'>{icono(ico, 24)}</div><div>"
+                        f"<div class='nombre'>{titulo}</div><div class='desc'>{descripcion}</div></div>"
+                        "<div class='flecha'>›</div></div>", unsafe_allow_html=True)
+            st.page_link(ruta, label=titulo)  # invisible: cubre toda la tarjeta
 
 st.write("")
 
-# ---------- Fila 3: cursos que puedes llevar y accesos ----------
-col_cursos, col_accesos = st.columns([2, 1])
-with col_cursos.container(border=True):
-    st.markdown("**Cursos que puedes llevar**")
-    if habilitados.empty:
-        st.caption("Cuando cargues tu libreta aparecerán aquí.")
-    for curso in habilitados.head(8).itertuples():
-        st.markdown(f"<div class='fila'><span>{bonito(curso.curso)}</span>"
-                    f"<span class='pildora'>Sem. {curso.semestre} · {curso.creditos} cr.</span></div>",
-                    unsafe_allow_html=True)
-    if len(habilitados) > 8:
-        st.caption(f"y {len(habilitados) - 8} más en la página Malla.")
+# ---------- Abajo: próximas clases y avance ----------
+izquierda, derecha = st.columns([1.5, 1])
 
-with col_accesos.container(border=True):
-    st.markdown("**Ir a**")
-    st.page_link("pages/1_Mi_libreta.py", label="Mi libreta", icon=":material/description:")
-    st.page_link("pages/2_Malla.py", label="Malla", icon=":material/account_tree:")
-    st.page_link("pages/3_Que_nota_necesito.py", label="¿Qué nota necesito?", icon=":material/calculate:")
-    st.page_link("pages/4_Horarios.py", label="Horarios", icon=":material/calendar_month:")
-    st.page_link("pages/5_Horas_libres_grupo.py", label="Horas libres del grupo", icon=":material/groups:")
-    st.page_link("pages/6_Aulas_libres.py", label="Aulas libres", icon=":material/meeting_room:")
-    st.page_link("inicio.py", label="Cargar datos y guardar progreso", icon=":material/upload_file:")
+# Próximas clases: se ordenan por cuántos días faltan desde hoy
+clases = []
+for grupo in estado.get("mi_horario") or []:
+    for dia, inicio, fin, aula in grupo["bloques"]:
+        faltan = (DIAS.index(dia) - ahora.weekday()) % 7
+        if faltan == 0 and fin <= ahora.hour * 60 + ahora.minute:
+            faltan = 7  # ya pasó hoy: la próxima es en una semana
+        clases.append((faltan, inicio, fin, grupo["curso"], aula))
+clases.sort()
+
+with izquierda.container(key="proximas"):
+    filas = ""
+    for faltan, inicio, fin, curso, aula in clases[:4]:
+        fecha = ahora + timedelta(days=faltan)
+        filas += (f"<div class='clase'><div class='dia'><small>{DIAS[fecha.weekday()][:3]}</small>"
+                  f"<b>{fecha.day}</b></div><div><div class='tit'>{escape(bonito(curso))}</div>"
+                  f"<div class='det'>{escape(aula)} · {minutos_a_hora(inicio)}–{minutos_a_hora(fin)}</div></div>"
+                  "<span class='pildora'>Clase</span></div>")
+    if not filas:
+        filas = ("<div class='vacio'>Aún no elegiste un horario. Genera uno en «Horarios» y pulsa "
+                 "«Usar este horario» para ver aquí tus próximas clases.</div>")
+    st.markdown(f"<div class='panel'><div class='cab'>{icono('calendario', 22)}Próximas clases</div>"
+                f"<div class='cuerpo'>{filas}</div></div>", unsafe_allow_html=True)
+    st.page_link("pages/4_Horarios.py", label="Ver horarios →")
+
+with derecha:
+    st.markdown(
+        f"<div class='panel clara'><div class='cab'>{icono('barras', 22)}Tu avance académico</div>"
+        f"<div class='avance'><div class='dona' style='--p:{porcentaje:.0f}'><div><b>{porcentaje:.0f} %</b>"
+        "<span>de la malla</span></div></div><div class='datos'>"
+        f"<div class='f'>{icono('check', 18)}Cursos aprobados<b>{avance['cursos_aprobados']}</b></div>"
+        f"<div class='f'>{icono('libro', 18)}Puedes llevar<b>{len(habilitados)}</b></div>"
+        f"<div class='f'>{icono('birrete', 18)}Créditos<b>{avance['creditos_aprobados']} / "
+        f"{avance['obligatorios_total']}</b></div></div></div></div>", unsafe_allow_html=True)

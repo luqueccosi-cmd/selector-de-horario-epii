@@ -9,8 +9,8 @@ st.logo("assets/logo.svg", size="large")
 aplicar_estilo()
 
 menu = st.navigation({
-    "Principal": [
-        st.Page("pages/0_Panel.py", title="Panel", icon=":material/dashboard:", default=True),
+    "": [
+        st.Page("pages/0_Panel.py", title="Inicio", icon=":material/home:", default=True),
         st.Page("inicio.py", title="Cargar datos", icon=":material/upload_file:"),
     ],
     "Mi vida académica": [
