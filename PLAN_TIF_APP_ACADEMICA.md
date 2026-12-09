@@ -87,13 +87,13 @@ Archivo oficial de la EPII (ej. `V3_PLAN_DE_FUNCIONAMIENTO_2025-A_EPII_1_20-03-2
 - Dividido en **bloques**: una fila título (`PRIMER AÑO/PRIMER SEMESTRE`, `TERCER AÑO/QUINTO SEMESTRE`, …), luego una fila de encabezados, luego los cursos. El bloque se repite por grupo (A, B, C, D).
 - **Importante:** algunos bloques (ej. noveno semestre) tienen las columnas corridas. El lector **NO debe usar letras de columna fijas**: debe buscar la fila de encabezados de cada bloque (`CÓDIGO`, `NOMBRE ASIGNATURA`, `CRÉD.`, `GRUPO`, `NOMBRE DE DOCENTE(S)`, `Lunes`…`Viernes`) y ubicar las columnas por su nombre. Hay **dos juegos** de columnas Lunes–Viernes: el primero es el horario principal y el segundo un segundo ambiente/laboratorio (soportar ambos).
 - **Horas:** cada grupo ocupa **2 filas**. Fila 1 (columna `(Consigne horas de inicio y término)` = `DE`) tiene la **hora de inicio** en la columna del día; fila 2 (= `A`) tiene la **hora de fin** en la misma columna. Ej.: Álgebra Lineal grupo A → martes 10:40–13:10 y viernes 07:00–09:40.
-- Docente vacío en ~30 % de los grupos → guardar como `POR ASIGNAR`.
+- Docente vacío en ~30 % de los grupos → guardar como `Ingeniero de turno X` (X = letra del grupo, ej. `Ingeniero de turno C`).
 - Ignorar filas sin horario o sin código numérico.
 - Salida limpia (una fila por bloque de clase):
 
 | plan | semestre | codigo | curso | creditos | grupo | docente | aula | dia | hora_inicio | hora_fin |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2025 | 1 | 25101 | ÁLGEBRA LINEAL | 4 | A | POR ASIGNAR | AULA(401) | Martes | 10:40 | 13:10 |
+| 2025 | 1 | 25101 | ÁLGEBRA LINEAL | 4 | A | Ingeniero de turno A | AULA(401) | Martes | 10:40 | 13:10 |
 
 **Diferencias vistas en 2026-B (el lector debe aceptar ambos formatos):**
 - La hoja se llama `Hoja1`: no buscar por nombre de hoja, sino la que tenga encabezados `NOMBRE ASIGNATURA`.

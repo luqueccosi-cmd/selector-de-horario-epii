@@ -117,7 +117,9 @@ def leer_plan(archivo):
                         "curso": texto_celda(fila[columnas["curso"]]),
                         "creditos": fila[columnas["creditos"]],
                         "grupo": texto_celda(fila[columnas["grupo"]]),
-                        "docente": texto_celda(fila[columnas["docente"]]) or "POR ASIGNAR",
+                        # Sin docente en el plan: "Ingeniero de turno" + letra del grupo
+                        "docente": texto_celda(fila[columnas["docente"]])
+                                   or f"Ingeniero de turno {texto_celda(fila[columnas['grupo']])}",
                         "aula": aula,
                         "dia": dia,
                         "hora_inicio": inicio,
