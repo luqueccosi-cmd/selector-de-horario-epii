@@ -1,12 +1,17 @@
 """Archivo principal: configura la página, aplica el estilo y arma el menú lateral."""
 import streamlit as st
 
+from bienvenida import mostrar
 from estilo import aplicar_estilo
 
 # Se llama una sola vez aquí y vale para todas las páginas
 st.set_page_config(page_title="App académica EPII", page_icon="🎓", layout="wide")
 st.logo("assets/logo.svg", size="large")
 aplicar_estilo()
+
+# Primero la bienvenida; el menú aparece cuando la persona entra
+if not mostrar():
+    st.stop()
 
 menu = st.navigation({
     "": [
@@ -25,3 +30,8 @@ menu = st.navigation({
     ],
 })
 menu.run()
+
+# Salir borra todo lo cargado en la sesión
+if st.sidebar.button("Salir", icon=":material/logout:", use_container_width=True):
+    st.session_state.clear()
+    st.rerun()
