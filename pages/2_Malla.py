@@ -7,10 +7,7 @@ from logica.malla import (cruzar_libreta, cursos_que_habilita, estado_cursos,
 
 COLORES = {"aprobado": "#4E8F5A", "habilitado": "#3E6FA8", "bloqueado": "#8A94A3"}
 ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
-from estilo import aplicar_estilo
 
-st.set_page_config(page_title="Malla", page_icon="🗺️", layout="wide")
-aplicar_estilo()
 st.title("Mi malla")
 
 anio = st.session_state.get("malla_anio", 2025)

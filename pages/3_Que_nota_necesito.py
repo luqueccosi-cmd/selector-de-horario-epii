@@ -4,10 +4,7 @@ import streamlit as st
 
 from logica.nota import calcular_nota_necesaria
 from logica.utilidades import NOTA_APROBATORIA
-from estilo import aplicar_estilo
 
-st.set_page_config(page_title="¿Qué nota necesito?", page_icon="🧮", layout="centered")
-aplicar_estilo()
 st.title("¿Qué nota necesito?")
 st.write("Llena tus evaluaciones. **Deja vacía la nota de la que te falta.**")
 

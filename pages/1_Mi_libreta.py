@@ -4,17 +4,14 @@ import streamlit as st
 
 from logica.libreta import (calcular_promedio_ponderado, creditos_aprobados,
                             cursos_aprobados, promedio_por_periodo)
-from estilo import aplicar_estilo
 
-st.set_page_config(page_title="Mi libreta", page_icon="📘", layout="wide")
-aplicar_estilo()
 st.title("Mi libreta")
 
 # La libreta se sube en Inicio y queda guardada en session_state
 libreta = st.session_state.get("libreta")
 if libreta is None:
     st.warning("Primero sube tu libreta en la pantalla de Inicio.")
-    st.page_link("app.py", label="Ir a Inicio", icon="🏠")
+    st.page_link("inicio.py", label="Ir a Inicio", icon=":material/home:")
     st.stop()
 
 uno, dos, tres = st.columns(3)

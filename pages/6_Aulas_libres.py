@@ -7,10 +7,7 @@ import streamlit as st
 
 from logica.aulas import aulas_libres, horario_aula, tabla_ocupacion
 from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora
-from estilo import aplicar_estilo
 
-st.set_page_config(page_title="Aulas libres", page_icon="🏫", layout="wide")
-aplicar_estilo()
 st.title("Aulas libres")
 
 plan = st.session_state.get("plan")
