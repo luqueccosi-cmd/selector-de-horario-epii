@@ -1,7 +1,8 @@
-"""Pantalla de bienvenida: pide tu nombre y entras. No hay contraseña ni se guarda nada."""
+"""Pantalla de bienvenida: ingresar o crear una cuenta."""
 import streamlit as st
 
 from estilo import DIBUJO_BANNER, icono
+from logica.cuentas import crear_cuenta, iniciar_sesion
 
 CSS_BIENVENIDA = """
 <style>
@@ -18,6 +19,14 @@ CSS_BIENVENIDA = """
 """
 
 
+def entrar(nombre, correo):
+    """Guarda quién entró en la sesión y recarga la página."""
+    st.session_state["nombre"] = st.session_state["w_nombre"] = nombre
+    st.session_state["usuario"] = correo.strip().lower()
+    st.session_state["entro"] = True
+    st.rerun()
+
+
 def mostrar():
     """Dibuja la bienvenida. Devuelve True cuando la persona ya entró."""
     if st.session_state.get("entro"):
@@ -32,12 +41,26 @@ def mostrar():
             "<h1>Bienvenido a tu vida académica</h1>"
             "<p>Libreta, malla, horarios y aulas de Ingeniería Industrial en un solo lugar.</p></div>",
             unsafe_allow_html=True)
-        with st.form("entrada"):
-            nombre = st.text_input("¿Cómo te llamas?", placeholder="Tu nombre (opcional)")
-            if st.form_submit_button("Entrar", type="primary", use_container_width=True):
-                st.session_state["nombre"] = st.session_state["w_nombre"] = nombre.strip()
-                st.session_state["entro"] = True
-                st.rerun()
-        st.markdown("<div class='nota-privacidad'>No pedimos contraseña ni guardamos tus datos: "
-                    "todo se queda en esta sesión.</div>", unsafe_allow_html=True)
+        ingresar, registrar = st.tabs(["Ingresar", "Crear cuenta"])
+        with ingresar, st.form("ingreso"):
+            correo = st.text_input("Correo", placeholder="tucorreo@unsa.edu.pe")
+            clave = st.text_input("Contraseña", type="password")
+            if st.form_submit_button("Ingresar", type="primary", use_container_width=True):
+                nombre = iniciar_sesion(correo, clave)
+                if nombre is None:
+                    st.error("Correo o contraseña incorrectos.")
+                else:
+                    entrar(nombre, correo)
+        with registrar, st.form("registro"):
+            nombre = st.text_input("¿Cómo te llamas?", placeholder="Tu nombre")
+            correo = st.text_input("Correo", placeholder="tucorreo@unsa.edu.pe", key="correo_nuevo")
+            clave = st.text_input("Contraseña (mínimo 6 caracteres)", type="password", key="clave_nueva")
+            if st.form_submit_button("Crear cuenta", type="primary", use_container_width=True):
+                try:
+                    crear_cuenta(nombre, correo, clave)
+                    entrar(nombre.strip(), correo)
+                except ValueError as error:
+                    st.error(str(error))
+        st.markdown("<div class='nota-privacidad'>Tu contraseña se guarda cifrada. "
+                    "Tus notas y horarios no se guardan: los subes tú.</div>", unsafe_allow_html=True)
     return False
