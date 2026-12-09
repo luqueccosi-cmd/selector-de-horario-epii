@@ -109,5 +109,5 @@ if resultado:
         if izquierda.button("Usar este horario (para el Inicio y Horas libres)", icon=":material/check:"):
             st.session_state["mi_horario"] = horario
             st.success("Horario guardado.")
-        derecha.download_button("Descargar en Excel", exportar_excel(horario), "mi_horario.xlsx",
+        derecha.download_button("Descargar en Excel", exportar_excel(horario, st.session_state.get("nombre", "")), "mi_horario.xlsx",
                                 icon=":material/download:")

@@ -1,14 +1,15 @@
 """Módulo 4: generar horarios sin cruces."""
 import itertools
+from datetime import datetime
 from io import BytesIO
+from zoneinfo import ZoneInfo
 
 import openpyxl
-from openpyxl.styles import Alignment, PatternFill
+from openpyxl.styles import Alignment, Border, Font, Side
 
 from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora, normalizar
 
 LIMITE_COMBINACIONES = 200_000
-COLORES = ["F4B183", "9DC3E6", "A9D18E", "FFD966", "C9A0DC", "F8CBAD", "8FD9D0", "D9D9D9"]
 
 
 def hay_cruce(bloques_a, bloques_b):
@@ -110,32 +111,69 @@ def horario_a_tabla(horario):
             for g in horario for dia, ini, fin, aula in g["bloques"]]
 
 
-def exportar_excel(horario):
-    """Devuelve los bytes de un Excel con el horario semanal a colores (y una hoja de datos)."""
+def franjas_de_bloque(inicio, fin):
+    """Parte un bloque en franjas de 50 minutos, como en la matrícula: (480, 580) -> [(480, 530), (530, 580)].
+    Si sobran 10 minutos más una franja, hay un recreo de 10 minutos antes de la siguiente."""
+    franjas, t = [], inicio
+    while t < fin:
+        franjas.append((t, min(t + 50, fin)))
+        t = franjas[-1][1]
+        if (fin - t) % 50 == 10:  # recreo
+            t += 10
+    return franjas
+
+
+def exportar_excel(horario, nombre="", escuela="INGENIERÍA INDUSTRIAL"):
+    """Devuelve los bytes de un Excel con el horario igual al de la matrícula (y una hoja de datos)."""
     libro = openpyxl.Workbook()
     hoja = libro.active
     hoja.title = "Horario"
-    hoja.column_dimensions["A"].width = 8
+    fino = Side(style="thin")
+    grueso = Side(style="medium")
+    borde = Border(left=fino, right=fino, top=fino, bottom=fino)
+    centrado = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    negrita = Font(bold=True, name="Arial", size=10)
+
+    # Cabecera: título, nombre, escuela y fecha
+    hoja["A1"] = "Horario Personalizado"
+    hoja["A1"].font = Font(bold=True, name="Arial", size=14)
+    hoja["A2"], hoja["B2"] = "NOMBRE:", nombre
+    hoja["A3"], hoja["B3"] = "ESCUELA:", escuela
+    hoja["A4"], hoja["B4"] = "FECHA:", datetime.now(ZoneInfo("America/Lima")).strftime("%Y/%m/%d")
+    for fila in (2, 3, 4):
+        hoja.cell(row=fila, column=1).font = negrita
+        hoja.cell(row=fila, column=2).font = Font(name="Arial", size=10)
+
+    # Una fila por franja horaria que usa alguna clase
+    franjas = sorted({f for g in horario for _, ini, fin, _ in g["bloques"] for f in franjas_de_bloque(ini, fin)})
+    primera_fila = 7
+    hoja.column_dimensions["A"].width = 14
     for i, dia in enumerate(DIAS):
-        hoja.cell(row=1, column=2 + i, value=dia).alignment = Alignment(horizontal="center")
-        hoja.column_dimensions[chr(66 + i)].width = 24
+        celda = hoja.cell(row=primera_fila - 1, column=2 + i, value=dia)
+        celda.font, celda.alignment, celda.border = negrita, centrado, borde
+        hoja.column_dimensions[chr(66 + i)].width = 26
+    for k, (ini, fin) in enumerate(franjas):
+        hoja.cell(row=primera_fila + k, column=1, value=f"{minutos_a_hora(ini)}/{minutos_a_hora(fin)}")
+        hoja.row_dimensions[primera_fila + k].height = 34
+        for columna in range(1, 2 + len(DIAS)):  # bordes en toda la tabla
+            celda = hoja.cell(row=primera_fila + k, column=columna)
+            celda.border = borde
+            if columna == 1:
+                celda.font, celda.alignment = negrita, centrado
 
-    inicio_dia = hora_a_minutos("07:00")
-    fila_de = lambda minutos: 2 + (minutos - inicio_dia) // 10  # una fila cada 10 minutos
-    for minutos in range(inicio_dia, hora_a_minutos("21:10"), 60):
-        hoja.cell(row=fila_de(minutos), column=1, value=minutos_a_hora(minutos))
-
-    colores = {}
+    # Cada clase ocupa las franjas de su bloque, en una celda combinada
     for grupo in horario:
-        color = colores.setdefault(grupo["curso"], COLORES[len(colores) % len(COLORES)])
         for dia, ini, fin, aula in grupo["bloques"]:
+            filas = [primera_fila + k for k, (f_ini, f_fin) in enumerate(franjas) if f_ini >= ini and f_fin <= fin]
             columna = 2 + DIAS.index(dia)
-            primera, ultima = fila_de(ini), fila_de(fin) - 1
-            hoja.merge_cells(start_row=primera, start_column=columna, end_row=ultima, end_column=columna)
-            celda = hoja.cell(row=primera, column=columna,
-                              value=f"{grupo['curso']} ({grupo['grupo']})\n{aula}")
-            celda.fill = PatternFill("solid", fgColor=color)
-            celda.alignment = Alignment(wrap_text=True, vertical="top")
+            hoja.merge_cells(start_row=filas[0], start_column=columna, end_row=filas[-1], end_column=columna)
+            celda = hoja.cell(row=filas[0], column=columna,
+                              value=f"{grupo['curso']}\n({aula}) Grupo {grupo['grupo']}")
+            celda.font, celda.alignment = negrita, centrado
+            for fila in filas:  # el borde exterior de la celda combinada
+                hoja.cell(row=fila, column=columna).border = Border(
+                    left=fino, right=fino, top=grueso if fila == filas[0] else None,
+                    bottom=grueso if fila == filas[-1] else None)
 
     # Segunda hoja con una fila por clase: el módulo 5 la lee de aquí
     datos = libro.create_sheet("datos")
