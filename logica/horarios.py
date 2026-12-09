@@ -123,7 +123,7 @@ def franjas_de_bloque(inicio, fin):
     return franjas
 
 
-def exportar_excel(horario, nombre="", escuela="INGENIERÍA INDUSTRIAL"):
+def exportar_excel(horario, nombre="", cui="", dni="", escuela="INGENIERÍA INDUSTRIAL"):
     """Devuelve los bytes de un Excel con el horario igual al de la matrícula (y una hoja de datos)."""
     libro = openpyxl.Workbook()
     hoja = libro.active
@@ -134,15 +134,18 @@ def exportar_excel(horario, nombre="", escuela="INGENIERÍA INDUSTRIAL"):
     centrado = Alignment(horizontal="center", vertical="center", wrap_text=True)
     negrita = Font(bold=True, name="Arial", size=10)
 
-    # Cabecera: título, nombre, escuela y fecha
+    # Cabecera como la de la matrícula: C.U.I. y nombre / fecha y escuela (el DNI solo si lo escriben)
     hoja["A1"] = "Horario Personalizado"
     hoja["A1"].font = Font(bold=True, name="Arial", size=14)
-    hoja["A2"], hoja["B2"] = "NOMBRE:", nombre
-    hoja["A3"], hoja["B3"] = "ESCUELA:", escuela
-    hoja["A4"], hoja["B4"] = "FECHA:", datetime.now(ZoneInfo("America/Lima")).strftime("%Y/%m/%d")
-    for fila in (2, 3, 4):
-        hoja.cell(row=fila, column=1).font = negrita
-        hoja.cell(row=fila, column=2).font = Font(name="Arial", size=10)
+    fecha = datetime.now(ZoneInfo("America/Lima")).strftime("%Y/%m/%d")
+    datos_cabecera = [("A2", "C.U.I.:"), ("B2", cui), ("C2", "NOMBRE:"), ("D2", nombre),
+                      ("A3", "FECHA:"), ("B3", fecha), ("C3", "ESCUELA:"), ("D3", escuela)]
+    if dni:
+        datos_cabecera += [("A4", "DNI:"), ("B4", dni)]
+    for celda, valor in datos_cabecera:
+        hoja[celda] = valor
+        hoja[celda].font = negrita if celda[0] in "AC" else Font(name="Arial", size=10)
+        hoja[celda].alignment = Alignment(horizontal="left")
 
     # Una fila por franja horaria que usa alguna clase
     franjas = sorted({f for g in horario for _, ini, fin, _ in g["bloques"] for f in franjas_de_bloque(ini, fin)})
