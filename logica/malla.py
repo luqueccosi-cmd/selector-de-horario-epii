@@ -104,3 +104,17 @@ def posiciones_red(malla):
         for rango, codigo in enumerate(sorted(codigos, key=lambda c: -deseado[c])):
             posiciones[codigo] = (int(semestre), centro - rango)
     return posiciones
+
+
+def resumen_avance(malla, aprobados):
+    """Devuelve un diccionario con los números del panel y los cursos que se pueden llevar."""
+    estados = estado_cursos(malla, aprobados)
+    habilitados = malla[malla["codigo"].map(estados) == "habilitado"]
+    return {
+        "creditos_aprobados": sumar_creditos(malla, aprobados),
+        "obligatorios_total": int(malla.loc[~malla["electivo"], "creditos"].sum()),
+        "obligatorios_hechos": sumar_creditos(malla, aprobados, electivo=False),
+        "electivos_aprobados": sumar_creditos(malla, aprobados, electivo=True),
+        "cursos_aprobados": len(aprobados),
+        "habilitados": habilitados[["codigo", "curso", "creditos", "semestre"]].sort_values("semestre"),
+    }

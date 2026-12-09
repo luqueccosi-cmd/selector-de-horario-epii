@@ -4,6 +4,7 @@ import textwrap
 import plotly.graph_objects as go
 import streamlit as st
 
+from estilo import bonito
 from logica.lector_plan import leer_malla
 from logica.malla import (aristas_prerrequisitos, cadena_de_cursos, cruzar_libreta,
                           cursos_que_habilita, estado_cursos, lista_prerrequisitos,
@@ -17,7 +18,7 @@ ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
 def etiqueta_corta(nombre):
     """'Cálculo en varias variables' -> 'Cálculo en<br>varias<br>variables' (máximo 3 líneas)."""
-    lineas = textwrap.wrap(nombre.capitalize(), 15)
+    lineas = textwrap.wrap(bonito(nombre), 15)
     if len(lineas) > 3:
         lineas = lineas[:3]
         lineas[2] += "…"
@@ -101,9 +102,12 @@ else:
     if no_encontrados:
         st.warning(f"No se encontraron en la malla {anio}: {', '.join(no_encontrados)}")
 
+# Streamlit borra el estado de un widget al cambiar de página: lo guardamos en otra clave
+st.session_state.setdefault(f"w_sim_{anio}", st.session_state.get(f"simulados_{anio}", []))
 simulados = st.multiselect("Simular: marcar como aprobados",
                            [c for c in nombres if c not in aprobados],
-                           format_func=nombres.get, key=f"simulados_{anio}")
+                           format_func=nombres.get, key=f"w_sim_{anio}")
+st.session_state[f"simulados_{anio}"] = simulados
 aprobados = aprobados | set(simulados)  # unión de conjuntos
 estados = estado_cursos(malla, aprobados)
 
