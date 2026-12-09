@@ -72,7 +72,7 @@ La Escuela Profesional de Ingeniería Industrial de la UNSA organiza cada semest
 | Horas libres del grupo | Bloques en que todos los integrantes de un grupo de trabajo están libres |
 | Aulas libres | Aulas sin clase en un día y hora |
 
-Además, la aplicación tiene cuentas de usuario (registro e ingreso con contraseña cifrada) y permite guardar el progreso en un archivo.
+Además, la aplicación no pide cuenta ni contraseña y permite guardar el progreso en un archivo.
 
 #### 2.1.2. Problema a analizar
 
@@ -635,7 +635,7 @@ Con la **libreta de ejemplo ficticia** (5 cursos aprobados) y la malla 2025:
 ### 8.3. Propuesta de mejora
 
 - Publicar la aplicación para que los estudiantes la usen desde el celular.
-- Guardar el progreso en una base de datos en línea, de modo que las cuentas no se pierdan al reiniciar el servicio.
+- Guardar el progreso en una base de datos en línea, si algún día se quisiera conservar el avance sin descargar el archivo.
 - Incorporar el histograma y el boxplot de notas.
 - Probar la lectura con libretas de la malla 2017 de más estudiantes.
 

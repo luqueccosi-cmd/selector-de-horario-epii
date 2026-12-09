@@ -25,13 +25,12 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Se abre en http://localhost:8501. Al entrar se pide crear una cuenta (correo y contraseña) o ingresar.
+Se abre en http://localhost:8501. No hay inicio de sesión: la persona entra directo y sube sus archivos.
 
 ## Cómo está organizado
 
 ```
-app.py            Punto de entrada: menú y bienvenida
-bienvenida.py     Pantalla de ingreso / crear cuenta
+app.py            Punto de entrada: menú lateral
 inicio.py         Pantalla "Cargar datos"
 pages/            Una pantalla por módulo
 logica/           Algoritmos y lectura de archivos (funciones de Python, sin Streamlit)
@@ -51,7 +50,7 @@ Detalle en [`docs/resumen_librerias.md`](docs/resumen_librerias.md).
 ## Privacidad
 
 - La libreta se procesa en memoria: no se guarda y **no se lee el DNI**.
-- Solo las cuentas se guardan, en `datos/privado/cuentas.db` (nombre, correo y contraseña cifrada con PBKDF2).
+- No hay cuentas ni base de datos: no se guarda nada en el servidor.
 - `datos/privado/` y los PDF están en `.gitignore`: **no subir libretas reales** al repositorio.
 - El progreso (notas, malla y horario elegido) se descarga como archivo `mi_progreso_epii.json` y se vuelve a subir cuando se quiere retomar.
 
@@ -61,9 +60,6 @@ Detalle en [`docs/resumen_librerias.md`](docs/resumen_librerias.md).
 2. En https://share.streamlit.io crear una app desde el repositorio, con `app.py` como archivo principal.
 
 Cada cambio en `main` actualiza la app publicada.
-
-> **Limitación:** Streamlit Community Cloud borra los archivos al reiniciar la app, así que las cuentas
-> (`cuentas.db`) no se conservan allí. Para que persistan haría falta una base de datos en línea.
 
 ## Datos por confirmar
 

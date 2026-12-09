@@ -14,7 +14,7 @@ Todas se instalan con `pip install -r requirements.txt`.
 | **pdfplumber** | Leer texto de PDF | Leer la libreta de notas | `pdfplumber.open`, `extract_text` |
 
 ## De la biblioteca estándar de Python (no se instalan)
-`sqlite3` (cuentas), `hashlib` (cifrar contraseñas), `json` (guardar progreso), `re` (expresiones regulares),
+`json` (guardar progreso), `re` (expresiones regulares),
 `itertools.product` (combinaciones de horarios), `datetime` y `zoneinfo` (fecha y hora de Lima),
 `pathlib`, `io`, `textwrap`.
 

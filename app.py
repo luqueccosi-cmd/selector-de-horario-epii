@@ -1,7 +1,6 @@
 """Archivo principal: configura la página, aplica el estilo y arma el menú lateral."""
 import streamlit as st
 
-from bienvenida import mostrar
 from estilo import aplicar_estilo
 from graficos import preparar_estilo
 
@@ -10,10 +9,6 @@ st.set_page_config(page_title="App académica EPII", page_icon="🎓", layout="w
 st.logo("assets/logo.svg", size="large")
 aplicar_estilo()
 preparar_estilo()  # colores de las gráficas de Matplotlib
-
-# Primero la bienvenida; el menú aparece cuando la persona entra
-if not mostrar():
-    st.stop()
 
 menu = st.navigation({
     "": [

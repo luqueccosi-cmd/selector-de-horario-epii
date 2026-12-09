@@ -13,7 +13,7 @@ Regla: si no lo puedes explicar con tus palabras, no está terminado.
 | **Horarios** | `logica/horarios.py`, `logica/lector_plan.py`, `pages/4_Horarios.py` | `itertools.product`, openpyxl, Matplotlib | **Jhosep Luque** |
 | Horas libres del grupo | `logica/horas_libres.py`, `pages/5_Horas_libres_grupo.py` | conjuntos, NumPy, Seaborn | por asignar |
 | Aulas libres | `logica/aulas.py`, `pages/6_Aulas_libres.py` | pandas, Matplotlib | por asignar |
-| Cuentas, progreso y diseño | `logica/cuentas.py`, `logica/progreso.py`, `estilo.py`, `bienvenida.py` | sqlite3, hashlib, json | por asignar |
+| Progreso y diseño | `logica/progreso.py`, `estilo.py` | json | por asignar |
 
 Integrantes: Choque Chancolla, Maricielo · Flores Farje, Cesar Fernando · Layme Aguilar, Luz Angela ·
 Luque Ccosi, Jhosep Manuel · Mamani Huahuachampi, Diego Armando · Maquera Condori, Adriana Milen ·
@@ -21,10 +21,10 @@ Pari Ccolloccollo, Diago Andrei.
 
 ## Orden sugerido (unos 10 minutos)
 1. Presentación y problema: la información del estudiante está dispersa (libreta, malla, plan, horarios).
-2. Demo de punta a punta: crear cuenta → cargar datos → Inicio.
+2. Demo de punta a punta: cargar datos → Inicio.
 3. Un módulo por integrante, en el orden de la tabla.
 4. Arquitectura en una diapositiva: `logica/` (algoritmos) → `pages/` (pantallas) → `estilo.py` y `graficos.py` (presentación).
-5. Cierre: qué aprendimos y mejoras futuras (cuentas en la nube, publicar en Streamlit Cloud).
+5. Cierre: qué aprendimos y mejoras futuras (guardar el progreso en la nube, publicar en Streamlit Cloud).
 
 ## Tu parte: Horarios (Jhosep)
 - **Idea:** elegir cursos y mostrar todas las combinaciones de grupos que no se cruzan.
@@ -38,5 +38,5 @@ Pari Ccolloccollo, Diago Andrei.
 
 ## Preguntas que pueden hacer
 - *¿Por qué `logica/` no usa Streamlit?* Para probar los algoritmos sin la interfaz y poder explicarlos solos.
-- *¿Dónde se guardan los datos personales?* La libreta se procesa en memoria; solo las cuentas (correo y contraseña cifrada) van a un archivo local.
+- *¿Dónde se guardan los datos personales?* La libreta se procesa en memoria; no hay cuentas ni base de datos, y el progreso se descarga al equipo de la persona.
 - *¿Por qué Plotly en la malla?* Es la única gráfica interactiva (pasar el mouse); el resto usa Matplotlib y Seaborn.
