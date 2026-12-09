@@ -40,7 +40,8 @@
 | **re** (viene con Python) | Expresiones regulares | Separar cada fila de la libreta en sus campos | `re.match`, `re.findall` |
 | **openpyxl** | Leer/escribir Excel | Leer el plan de funcionamiento (formato especial) y exportar horario con colores | `load_workbook`, `PatternFill` |
 | **itertools** (viene con Python) | Combinaciones | Generar horarios (módulo 4) | `itertools.product` |
-| **Matplotlib** | Gráficas | Notas por curso, malla, horario semanal | `plt.subplots`, `barh`, `scatter` |
+| **Matplotlib** | Gráficas | Notas por curso, horario semanal | `plt.subplots`, `barh`, `bar` |
+| **Plotly** | Red interactiva | Solo la malla | `go.Scatter` |
 | **Seaborn** | Mapa de calor | Horas libres del grupo | `sns.heatmap` |
 | **NumPy** | Arreglos y cálculos | Promedio ponderado, matriz de horas libres | `np.average`, `np.array` |
 | **Git + GitHub** | Control de versiones | Trabajar los 6 sin pisarnos | ramas, commits, pull requests |
@@ -57,6 +58,7 @@ openpyxl
 numpy
 matplotlib
 seaborn
+plotly
 ```
 
 ## 4. Datos de entrada
@@ -158,7 +160,7 @@ En la malla 2017 se puede cruzar por código, pero usar la misma función por se
 
 ### Módulo 2 – Malla
 - Entrada: libreta + hoja de la malla detectada.
-- Muestra: malla por semestres (columnas I–X con `st.columns` o una figura Matplotlib), cada curso coloreado: verde aprobado, azul habilitado, gris bloqueado; electivos marcados. Al elegir un curso: sus prerrequisitos y qué cursos habilita.
+- Muestra: malla por semestres (columnas I–X con `st.columns` o una figura Plotly), cada curso coloreado: verde aprobado, azul habilitado, gris bloqueado; electivos marcados. Al elegir un curso: sus prerrequisitos y qué cursos habilita.
 - Créditos aprobados / obligatorios faltantes / electivos aprobados.
 - Permite "simular": marcar cursos como aprobados para ver qué se habilita.
 - Devuelve a `st.session_state["habilitados"]` la lista de cursos habilitados (la usa el módulo 4).

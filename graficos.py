@@ -2,20 +2,14 @@
 
 Cada función recibe datos y devuelve una figura; la pantalla la muestra con st.pyplot.
 """
-import textwrap
-
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 from estilo import AZUL, DORADO, PALETA, TEXTO, bonito
 from logica.utilidades import DIAS, minutos_a_hora
-
-ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
-GRIS = "#8A94A3"
 
 
 def preparar_estilo():
@@ -84,56 +78,5 @@ def mapa_de_calor(matriz, minutos, integrantes):
     ejes.set_yticks(np.arange(0, len(minutos), 6) + 0.5, [minutos_a_hora(m) for m in minutos[::6]], rotation=0)
     ejes.xaxis.tick_top()
     ejes.tick_params(length=0)
-    figura.tight_layout()
-    return figura
-
-
-def red_de_malla(malla, posiciones, aristas, estados, aprobados, colores, etiquetas, resaltado=None,
-                 relacionados=None):
-    """La malla como red: cada curso es un círculo (rombo si es electivo) y cada prerrequisito una línea."""
-    figura, ejes = plt.subplots(figsize=(10, 9.5))
-    for semestre in range(1, 11, 2):  # franjas alternas para separar los semestres
-        ejes.axvspan(semestre - 0.5, semestre + 0.5, color="#F1F4F9", zorder=0)
-
-    # Líneas: del prerrequisito al curso que habilita
-    for previo, curso in aristas:
-        if relacionados is None:
-            color, ancho, alfa = ("#4E8F5A", 1.4, 0.55) if previo in aprobados else (GRIS, 0.9, 0.35)
-        elif previo in relacionados and curso in relacionados:
-            color, ancho, alfa = DORADO, 2.6, 1
-        else:
-            color, ancho, alfa = GRIS, 0.9, 0.1
-        (x1, y1), (x2, y2) = posiciones[previo], posiciones[curso]
-        ejes.plot([x1, x2], [y1, y2], color=color, linewidth=ancho, alpha=alfa, zorder=1)
-
-    # Círculos: un grupo por estado, para que la leyenda explique los colores
-    for estado, color in colores.items():
-        cursos = malla[malla["codigo"].map(estados) == estado]
-        for electivo, marca in ((False, "o"), (True, "D")):
-            grupo = cursos[cursos["electivo"] == electivo]
-            if grupo.empty:
-                continue
-            ejes.scatter([posiciones[c][0] for c in grupo["codigo"]], [posiciones[c][1] for c in grupo["codigo"]],
-                         s=[(12 + 1.6 * cr) ** 2 / 2 for cr in grupo["creditos"]], marker=marca, color=color,
-                         edgecolor="white", linewidth=1.5, zorder=3,
-                         alpha=1 if relacionados is None else 0.9)
-        for fila in cursos.itertuples():
-            fuera = relacionados is not None and fila.codigo not in relacionados
-            x, y = posiciones[fila.codigo]
-            ejes.text(x, y - 0.42, "\n".join(textwrap.wrap(bonito(fila.curso), 15)[:4]), ha="center", va="top",
-                      fontsize=7, color=TEXTO, alpha=0.25 if fuera else 1, zorder=4)
-
-    ejes.set_xlim(0.5, 10.5)
-    alturas = [y for _, y in posiciones.values()]
-    ejes.set_ylim(min(alturas) - 1.3, max(alturas) + 0.7)
-    ejes.xaxis.tick_top()
-    ejes.set_xticks(range(1, 11), ROMANOS)
-    ejes.set_yticks([])
-    for borde in ejes.spines.values():
-        borde.set_visible(False)
-    ejes.tick_params(length=0)
-    ejes.legend(handles=[Line2D([], [], marker="o", linestyle="", color=c, markersize=9, label=etiquetas[e])
-                         for e, c in colores.items()], loc="lower center", bbox_to_anchor=(0.5, -0.05),
-                ncol=3, frameon=False)
     figura.tight_layout()
     return figura

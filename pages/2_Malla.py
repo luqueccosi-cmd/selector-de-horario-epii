@@ -1,9 +1,10 @@
 """Módulo 2: pantalla Malla."""
-import matplotlib.pyplot as plt
+import textwrap
+
+import plotly.graph_objects as go
 import streamlit as st
 
 from estilo import bonito, encabezado, metricas, panel
-from graficos import red_de_malla
 from logica.lector_plan import leer_malla
 from logica.malla import (aristas_prerrequisitos, cadena_de_cursos, cruzar_libreta,
                           cursos_que_habilita, estado_cursos, lista_prerrequisitos,
@@ -14,14 +15,75 @@ ETIQUETAS = {"aprobado": "Aprobado", "habilitado": "Puedes llevarlo", "bloqueado
 ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
 
+def etiqueta_corta(nombre):
+    """'Cálculo en varias variables' -> 'Cálculo en<br>varias<br>variables' (máximo 3 líneas)."""
+    lineas = textwrap.wrap(bonito(nombre), 15)
+    if len(lineas) > 3:
+        lineas = lineas[:3]
+        lineas[2] += "…"
+    return "<br>".join(lineas)
+
+
 def dibujar_red(malla, estados, aprobados, resaltado=None):
-    """Prepara los datos de la red y le pide la figura a graficos.py."""
+    """Dibuja la malla como red: cada curso es un círculo y cada prerrequisito, una línea."""
+    posiciones = posiciones_red(malla)
+    nombres = dict(zip(malla["codigo"], malla["curso"]))
+
+    # Si hay un curso resaltado: sus cursos previos y los que desbloquea
     relacionados = None
-    if resaltado:  # sus cursos previos y los que desbloquea
+    if resaltado:
         antes, despues = cadena_de_cursos(malla, resaltado)
         relacionados = {resaltado} | antes | despues
-    return red_de_malla(malla, posiciones_red(malla), aristas_prerrequisitos(malla), estados, aprobados,
-                        COLORES, ETIQUETAS, resaltado, relacionados)
+
+    # Líneas: cada grupo se dibuja de una vez; None corta la línea entre un par y el siguiente
+    grupos = {"resaltada": ([], [], "#C9A24D", 3.0), "aprobada": ([], [], "rgba(78,143,90,.55)", 1.6),
+              "normal": ([], [], "rgba(120,130,150,.30)", 1.0), "tenue": ([], [], "rgba(120,130,150,.08)", 1.0)}
+    for previo, curso in aristas_prerrequisitos(malla):
+        if relacionados is None:
+            clave = "aprobada" if previo in aprobados else "normal"
+        else:
+            clave = "resaltada" if previo in relacionados and curso in relacionados else "tenue"
+        xs, ys, _, _ = grupos[clave]
+        xs += [posiciones[previo][0], posiciones[curso][0], None]
+        ys += [posiciones[previo][1], posiciones[curso][1], None]
+
+    figura = go.Figure()
+    for xs, ys, color, ancho in grupos.values():
+        figura.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color=color, width=ancho),
+                                    hoverinfo="skip", showlegend=False))
+
+    # Círculos: un grupo por estado, para que la leyenda explique los colores
+    for estado, color in COLORES.items():
+        cursos = malla[malla["codigo"].map(estados) == estado]
+        if cursos.empty:
+            continue
+        figura.add_trace(go.Scatter(
+            x=[posiciones[c][0] for c in cursos["codigo"]],
+            y=[posiciones[c][1] for c in cursos["codigo"]],
+            mode="markers+text", name=ETIQUETAS[estado],
+            text=[etiqueta_corta(n) for n in cursos["curso"]],
+            textposition="bottom center", textfont=dict(size=9, color="#1B2430"),
+            marker=dict(
+                size=[16 + 2 * c for c in cursos["creditos"]], color=color,
+                symbol=["diamond" if e else "circle" for e in cursos["electivo"]],
+                opacity=[1 if relacionados is None or c in relacionados else 0.25 for c in cursos["codigo"]],
+                line=dict(color="white", width=1.5)),
+            customdata=[[n, cr, "Sí" if e else "No"] for n, cr, e in
+                        zip(cursos["curso"], cursos["creditos"], cursos["electivo"])],
+            hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]} créditos · Electivo: "
+                          "%{customdata[2]}<extra></extra>"))
+
+    # Franjas alternas para separar los semestres
+    for semestre in range(1, 11):
+        if semestre % 2 == 1:
+            figura.add_vrect(x0=semestre - .5, x1=semestre + .5, fillcolor="#F1F4F9", line_width=0, layer="below")
+    figura.update_layout(
+        height=950, margin=dict(l=10, r=10, t=60, b=10), plot_bgcolor="white",
+        legend=dict(orientation="h", y=1.07, x=0), dragmode=False,
+        xaxis=dict(tickmode="array", tickvals=list(range(1, 11)), ticktext=ROMANOS, side="top",
+                   range=[0.5, 10.5], showgrid=False, zeroline=False, fixedrange=True),
+        yaxis=dict(visible=False, fixedrange=True))
+    return figura
 
 
 encabezado("MI VIDA ACADÉMICA", "Mi malla",
@@ -71,9 +133,7 @@ with panel("Mapa de la malla", "mapa"):
                    "Las líneas van del prerrequisito al curso que habilita. Pasa el mouse para ver el nombre.")
         nombre = st.selectbox("Resaltar un curso y todo lo que lo une", ["Ninguno"] + list(nombres.values()))
         elegido = por_nombre.get(nombre)
-        figura = dibujar_red(malla, estados, aprobados, elegido)
-        st.pyplot(figura)
-        plt.close(figura)
+        st.plotly_chart(dibujar_red(malla, estados, aprobados, elegido))
     else:
         st.markdown("🟩 Aprobado  🟦 Puedes llevarlo  ⬜ Bloqueado  ★ Electivo")
         # Dos filas de 5 semestres
