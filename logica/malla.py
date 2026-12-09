@@ -55,3 +55,52 @@ def cursos_que_habilita(malla, codigo):
     """Devuelve los códigos de los cursos que piden este como prerrequisito."""
     return [c.codigo for c in malla.itertuples()
             if codigo in lista_prerrequisitos(c.prerrequisitos)]
+
+
+def aristas_prerrequisitos(malla):
+    """Devuelve la lista de flechas (prerrequisito, curso) de toda la malla."""
+    return [(pre, c.codigo) for c in malla.itertuples()
+            for pre in sorted(lista_prerrequisitos(c.prerrequisitos))]
+
+
+def cadena_de_cursos(malla, codigo):
+    """Devuelve (todos los cursos que hay que aprobar antes, todos los que este desbloquea).
+
+    Sigue los prerrequisitos de los prerrequisitos, hasta el final.
+    """
+    previos = {c.codigo: lista_prerrequisitos(c.prerrequisitos) for c in malla.itertuples()}
+    siguientes = {}
+    for curso, pres in previos.items():
+        for pre in pres:
+            siguientes.setdefault(pre, set()).add(curso)
+
+    def recorrer(inicio, mapa):
+        visitados, pendientes = set(), [inicio]
+        while pendientes:
+            for vecino in mapa.get(pendientes.pop(), ()):
+                if vecino not in visitados:
+                    visitados.add(vecino)
+                    pendientes.append(vecino)
+        return visitados
+
+    return recorrer(codigo, previos), recorrer(codigo, siguientes)
+
+
+def posiciones_red(malla):
+    """Devuelve un diccionario código -> (x, y) para dibujar la malla como red.
+
+    x es el semestre. y ordena los cursos de cada columna cerca de sus prerrequisitos,
+    para que se crucen menos líneas.
+    """
+    previos = {c.codigo: lista_prerrequisitos(c.prerrequisitos) for c in malla.itertuples()}
+    posiciones = {}
+    for semestre, cursos in malla.groupby("semestre", sort=True):
+        codigos = list(cursos["codigo"])
+        centro = (len(codigos) - 1) / 2
+        deseado = {}
+        for i, codigo in enumerate(codigos):
+            ys = [posiciones[p][1] for p in previos[codigo] if p in posiciones]
+            deseado[codigo] = sum(ys) / len(ys) if ys else centro - i  # sin prerrequisitos: orden original
+        for rango, codigo in enumerate(sorted(codigos, key=lambda c: -deseado[c])):
+            posiciones[codigo] = (int(semestre), centro - rango)
+    return posiciones
