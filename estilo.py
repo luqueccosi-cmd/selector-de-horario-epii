@@ -183,6 +183,23 @@ h1 {{ font-weight: 700; }}
 .pie-sidebar {{ position: fixed; bottom: 0; left: 0; width: 244px; text-align: center; padding-bottom: 14px;
     pointer-events: none; }}
 .pie-sidebar span {{ font-family: {SERIF}; letter-spacing: .3em; font-size: .8rem; color: #B49A5B; }}
+/* ---------- Pantallas bajas: el dibujo del pie taparía el menú ---------- */
+@media (max-height: 800px) {{ .pie-sidebar {{ display: none; }} }}
+
+/* ---------- Pantallas chicas (celular) ---------- */
+@media (max-width: 700px) {{
+  .hero, .hero.chico {{ padding: 20px 18px; min-height: 0; }}
+  .hero .titulo, .hero.chico .titulo {{ font-size: 1.45rem; max-width: 100%; }}
+  .hero .sub, .hero.chico .sub {{ max-width: 100%; font-size: .9rem; }}
+  .hero svg {{ opacity: .35; width: 80%; }}
+  .resumen {{ flex-wrap: wrap; gap: 12px 0; }}
+  .resumen .saludo {{ flex: 1 1 100%; padding-right: 0; }}
+  .stat {{ flex: 1 1 50%; padding: 0 10px 0 0; border-left: none; }}
+  .barra {{ min-width: 70px; }}
+  .semestre {{ flex: 1 1 100%; margin-left: 0; }}
+  .resultado .num {{ font-size: 2.6rem; }}
+  .block-container {{ padding-left: 1rem !important; padding-right: 1rem !important; }}
+}}
 </style>
 """
 
