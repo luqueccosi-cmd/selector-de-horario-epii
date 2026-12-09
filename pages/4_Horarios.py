@@ -5,15 +5,19 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from estilo import encabezado, metricas, panel
 from logica.horarios import (LIMITE_COMBINACIONES, armar_grupos, contar_combinaciones,
                              exportar_excel, generar_horarios, horario_a_tabla, minutos_libres)
 from logica.utilidades import DIAS, hora_a_minutos, normalizar
 
-st.title("Generador de horarios")
+encabezado("HORARIOS Y AULAS", "Generador de horarios",
+           "Elige tus cursos y te mostramos las mejores combinaciones sin cruces.")
 
 plan = st.session_state.get("plan")
 if plan is None:
-    st.warning("Primero carga el plan de funcionamiento en Inicio.")
+    with panel("Falta el plan de funcionamiento", "calendario"):
+        st.write("Carga el plan de funcionamiento en **Cargar datos** para generar horarios.")
+        st.page_link("inicio.py", label="Ir a Cargar datos", icon=":material/upload_file:")
     st.stop()
 
 # Solo los cursos de tu malla
@@ -22,33 +26,34 @@ plan = plan[plan["plan"] == anio]
 nombres = dict(zip(plan["curso"].map(normalizar), plan["curso"]))  # normalizado -> nombre
 
 # --- 1. Cursos ---
-st.header("1. Elige tus cursos")
-habilitados = {normalizar(c) for c in st.session_state.get("habilitados", [])}
-solo_habilitados = False
-if habilitados:
-    solo_habilitados = st.checkbox("Mostrar solo los cursos que puedo llevar (según la Malla)", True)
-opciones = sorted(nombres[n] for n in nombres if not solo_habilitados or n in habilitados)
-elegidos = st.multiselect("Cursos", opciones)
-cursos = [normalizar(nombre) for nombre in elegidos]  # de vuelta al nombre normalizado
+with panel("1. Elige tus cursos", "libro"):
+    habilitados = {normalizar(c) for c in st.session_state.get("habilitados", [])}
+    solo_habilitados = False
+    if habilitados:
+        solo_habilitados = st.checkbox("Mostrar solo los cursos que puedo llevar (según la Malla)", True)
+    opciones = sorted(nombres[n] for n in nombres if not solo_habilitados or n in habilitados)
+    elegidos = st.multiselect("Cursos", opciones)
+    cursos = [normalizar(nombre) for nombre in elegidos]  # de vuelta al nombre normalizado
 
 # --- 2. Docentes ---
 docentes = {}
-st.header("2. ¿Con qué docente?")
-if not cursos:
-    st.caption("Elige al menos un curso para escoger el docente de cada uno.")
-else:
-    columnas = st.columns(3)
-    for i, curso in enumerate(cursos):
-        lista = sorted(plan.loc[plan["curso"].map(normalizar) == curso, "docente"].unique())
-        docentes[curso] = columnas[i % 3].selectbox(nombres[curso], ["Cualquiera"] + lista, key=f"doc_{curso}")
+with panel("2. ¿Con qué docente?", "grupo"):
+    if not cursos:
+        st.caption("Elige al menos un curso para escoger el docente de cada uno.")
+    else:
+        columnas = st.columns(3)
+        for i, curso in enumerate(cursos):
+            lista = sorted(plan.loc[plan["curso"].map(normalizar) == curso, "docente"].unique())
+            docentes[curso] = columnas[i % 3].selectbox(nombres[curso], ["Cualquiera"] + lista,
+                                                        key=f"doc_{curso}")
 
 # --- 3. Preferencias ---
-st.header("3. Preferencias")
-uno, dos = st.columns(2)
-dia_libre = uno.selectbox("Quiero un día libre", ["Ninguno"] + DIAS)
-hora = dos.selectbox("No quiero clases después de", ["Sin límite"] + [f"{h}:00" for h in range(12, 22)])
+with panel("3. Preferencias", "ajustes"):
+    uno, dos = st.columns(2)
+    dia_libre = uno.selectbox("Quiero un día libre", ["Ninguno"] + DIAS)
+    hora = dos.selectbox("No quiero clases después de", ["Sin límite"] + [f"{h}:00" for h in range(12, 22)])
 
-# --- 4. Generar ---
+# --- Generar ---
 if st.button("Generar horarios", type="primary", disabled=not cursos):
     lista_grupos = [armar_grupos(plan, c, None if docentes[c] == "Cualquiera" else docentes[c])
                     for c in cursos]
@@ -71,37 +76,38 @@ if st.button("Generar horarios", type="primary", disabled=not cursos):
 resultado = st.session_state.get("resultado")
 if resultado:
     probadas, validas, mejores = resultado
-    uno, dos = st.columns(2)
-    uno.metric("Combinaciones probadas", f"{probadas:,}")
-    dos.metric("Horarios sin cruces", f"{validas:,}")
+    metricas([("calculadora", "Combinaciones probadas", f"{probadas:,}", "todas las posibles"),
+              ("check", "Horarios sin cruces", f"{validas:,}", "que cumplen tus preferencias")])
     if not mejores:
         st.warning("Ningún horario cumple. Prueba con otro docente o sin las preferencias.")
         st.stop()
 
-    anterior, centro, siguiente = st.columns([1, 3, 1])
-    if anterior.button("⬅️ Anterior"):
-        st.session_state["indice"] = max(0, st.session_state["indice"] - 1)
-    if siguiente.button("Siguiente ➡️"):
-        st.session_state["indice"] = min(len(mejores) - 1, st.session_state["indice"] + 1)
-    indice = st.session_state["indice"]
-    horario = mejores[indice]
-    centro.subheader(f"Opción {indice + 1} de {len(mejores)} · "
-                     f"{minutos_libres(horario) / 60:.1f} h libres entre clases")
+    with panel("Tus mejores horarios", "calendario"):
+        anterior, centro, siguiente = st.columns([1, 3, 1])
+        if anterior.button("← Anterior"):
+            st.session_state["indice"] = max(0, st.session_state["indice"] - 1)
+        if siguiente.button("Siguiente →"):
+            st.session_state["indice"] = min(len(mejores) - 1, st.session_state["indice"] + 1)
+        indice = st.session_state["indice"]
+        horario = mejores[indice]
+        centro.markdown(f"**Opción {indice + 1} de {len(mejores)}** · "
+                        f"{minutos_libres(horario) / 60:.1f} h libres entre clases")
 
-    tabla = pd.DataFrame(horario_a_tabla(horario))
-    # px.timeline necesita fechas: usamos un día cualquiera y solo mostramos la hora
-    tabla["desde"] = tabla["inicio"].map(lambda h: datetime.strptime(f"2000-01-01 {h}", "%Y-%m-%d %H:%M"))
-    tabla["hasta"] = tabla["fin"].map(lambda h: datetime.strptime(f"2000-01-01 {h}", "%Y-%m-%d %H:%M"))
-    grafica = px.timeline(tabla, x_start="desde", x_end="hasta", y="dia", color="curso",
-                          text="grupo", hover_data=["docente", "aula"],
-                          category_orders={"dia": DIAS})
-    grafica.update_yaxes(autorange="reversed", title="")
-    grafica.update_xaxes(tickformat="%H:%M", title="")
-    st.plotly_chart(grafica)
-    st.dataframe(tabla[["curso", "grupo", "docente", "dia", "inicio", "fin", "aula"]], hide_index=True)
+        tabla = pd.DataFrame(horario_a_tabla(horario))
+        # px.timeline necesita fechas: usamos un día cualquiera y solo mostramos la hora
+        tabla["desde"] = tabla["inicio"].map(lambda h: datetime.strptime(f"2000-01-01 {h}", "%Y-%m-%d %H:%M"))
+        tabla["hasta"] = tabla["fin"].map(lambda h: datetime.strptime(f"2000-01-01 {h}", "%Y-%m-%d %H:%M"))
+        grafica = px.timeline(tabla, x_start="desde", x_end="hasta", y="dia", color="curso",
+                              text="grupo", hover_data=["docente", "aula"],
+                              category_orders={"dia": DIAS})
+        grafica.update_yaxes(autorange="reversed", title="")
+        grafica.update_xaxes(tickformat="%H:%M", title="")
+        st.plotly_chart(grafica)
+        st.dataframe(tabla[["curso", "grupo", "docente", "dia", "inicio", "fin", "aula"]], hide_index=True)
 
-    izquierda, derecha = st.columns(2)
-    if izquierda.button("✅ Usar este horario (para Horas libres del grupo)"):
-        st.session_state["mi_horario"] = horario
-        st.success("Horario guardado.")
-    derecha.download_button("📥 Descargar en Excel", exportar_excel(horario), "mi_horario.xlsx")
+        izquierda, derecha = st.columns(2)
+        if izquierda.button("Usar este horario (para el Inicio y Horas libres)", icon=":material/check:"):
+            st.session_state["mi_horario"] = horario
+            st.success("Horario guardado.")
+        derecha.download_button("Descargar en Excel", exportar_excel(horario), "mi_horario.xlsx",
+                                icon=":material/download:")

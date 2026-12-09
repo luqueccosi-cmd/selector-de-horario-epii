@@ -1,4 +1,5 @@
 """Estilo común: se llama una vez desde app.py y vale para todas las páginas."""
+from contextlib import contextmanager
 from html import escape
 
 import plotly.express as px
@@ -27,6 +28,12 @@ ICONOS = {
                "<path d='M22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5'/>",
     "barras": "<path d='M12 20V10M18 20V4M6 20v-4'/>",
     "check": "<path d='M20 6 9 17l-5-5'/>",
+    "calculadora": "<rect x='4' y='2' width='16' height='20' rx='2'/><path d='M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01'/>",
+    "lista": "<path d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/>",
+    "ajustes": "<path d='M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6'/>",
+    "subir": "<path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12'/>",
+    "bajar": "<path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/>",
+    "mapa": "<path d='M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z'/><path d='M9 3v15M15 6v15'/>",
 }
 
 
@@ -59,6 +66,41 @@ h1 {{ font-weight: 700; }}
 .hero .titulo {{ font-family: {SERIF}; color: white; font-size: 2.1rem; line-height: 1.2; margin: .6rem 0 .5rem 0; max-width: 62%; }}
 .hero .sub {{ color: #D5DEEE; max-width: 55%; }}
 .hero svg {{ position: absolute; right: 0; top: 0; height: 100%; width: 46%; }}
+
+/* ---------- Encabezado compacto de las páginas ---------- */
+.hero.chico {{ padding: 24px 34px; min-height: 0; margin-bottom: 1.2rem; }}
+.hero.chico .titulo {{ font-size: 1.8rem; margin: .4rem 0 .3rem 0; max-width: 70%; }}
+.hero.chico .sub {{ max-width: 65%; font-size: .95rem; }}
+
+/* ---------- Tarjetas de números ---------- */
+.metricas {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: .2rem 0 1rem 0; }}
+.met {{ background: white; border: 1px solid #E9E5DA; border-radius: 14px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 10px rgba(23,52,95,.05); }}
+.met .ico {{ width: 46px; height: 46px; border-radius: 12px; background: #EAF0F8; color: {AZUL};
+    display: flex; align-items: center; justify-content: center; flex: none; }}
+.met .t {{ font-size: .78rem; color: #5B6675; }}
+.met .v {{ font-family: {SERIF}; font-size: 1.75rem; font-weight: 700; color: {AZUL}; line-height: 1.15; }}
+.met .n {{ font-size: .75rem; color: #8A93A5; }}
+
+/* ---------- Paneles con cabecera azul ---------- */
+.cab-panel {{ margin: -1rem -1rem .6rem -1rem; background: {AZUL}; color: white; padding: 12px 18px;
+    border-radius: 13px 13px 0 0; display: flex; align-items: center; gap: 10px;
+    font-family: {SERIF}; font-size: 1.02rem; font-weight: 700; }}
+.cab-panel svg {{ color: {DORADO}; }}
+
+/* ---------- Resultado destacado ---------- */
+.resultado {{ border-radius: 14px; padding: 22px 24px; text-align: center; border: 1px solid transparent; }}
+.resultado .etq {{ font-size: .8rem; color: #5B6675; }}
+.resultado .num {{ font-family: {SERIF}; font-size: 3.4rem; font-weight: 700; color: {AZUL}; line-height: 1.1; }}
+.resultado .msg {{ font-size: .95rem; color: {TEXTO}; margin-top: .3rem; }}
+.resultado.ok {{ background: #EAF6EE; border-color: #CBE6D4; }}
+.resultado.alerta {{ background: #FFF6DE; border-color: #EFDDA9; }}
+.resultado.malo {{ background: #FDECEC; border-color: #F2C9C9; }}
+
+/* ---------- Controles ---------- */
+[data-baseweb="select"] > div, [data-baseweb="input"], [data-testid="stNumberInput"] input {{ border-radius: 10px; }}
+.stButton > button, .stDownloadButton > button {{ border-radius: 10px; font-weight: 600; }}
+.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {{ background: {AZUL}; border-color: {AZUL}; color: white; }}
 
 /* ---------- Fila de resumen ---------- */
 .resumen {{ display: flex; align-items: center; gap: 0; margin: 1.2rem 0 .4rem 0; }}
@@ -162,10 +204,39 @@ DIBUJO_PIE = (
     "<path d='M104 20 L116 28 L128 20' /><path d='M10 62 H230'/></svg>")
 
 
-def hero(kicker, titulo, subtitulo):
-    """Devuelve el HTML del banner azul de la parte superior."""
-    return (f"<div class='hero'>{DIBUJO_BANNER}<div class='kicker'>{escape(kicker)}<i></i></div>"
+def hero(kicker, titulo, subtitulo, chico=False):
+    """Devuelve el HTML del banner azul de la parte superior (chico=True: versión compacta)."""
+    return (f"<div class='hero{' chico' if chico else ''}'>{DIBUJO_BANNER}<div class='kicker'>{escape(kicker)}<i></i></div>"
             f"<div class='titulo'>{escape(titulo)}</div><div class='sub'>{escape(subtitulo)}</div></div>")
+
+
+def encabezado(kicker, titulo, subtitulo):
+    """Muestra el banner compacto con el que empieza cada página."""
+    st.markdown(hero(kicker, titulo, subtitulo, chico=True), unsafe_allow_html=True)
+
+
+def metricas(tarjetas):
+    """Muestra una fila de tarjetas de números. tarjetas: [(icono, título, valor, nota), ...]."""
+    html = "".join(
+        f"<div class='met'><div class='ico'>{icono(ico, 24)}</div><div><div class='t'>{escape(str(titulo))}</div>"
+        f"<div class='v'>{escape(str(valor))}</div>" + (f"<div class='n'>{escape(str(nota))}</div>" if nota else "")
+        + "</div></div>" for ico, titulo, valor, nota in tarjetas)
+    st.markdown(f"<div class='metricas'>{html}</div>", unsafe_allow_html=True)
+
+
+@contextmanager
+def panel(titulo, ico="barras"):
+    """Tarjeta blanca con cabecera azul. Uso: `with panel("Título", "libro"):` y dentro, los elementos."""
+    with st.container(border=True):
+        st.markdown(f"<div class='cab-panel'>{icono(ico, 20)}{escape(titulo)}</div>", unsafe_allow_html=True)
+        yield
+
+
+def resultado(etiqueta, numero, mensaje, tono="ok"):
+    """Muestra un resultado grande. tono: ok (verde), alerta (amarillo) o malo (rojo)."""
+    st.markdown(f"<div class='resultado {tono}'><div class='etq'>{escape(etiqueta)}</div>"
+                f"<div class='num'>{escape(str(numero))}</div><div class='msg'>{escape(mensaje)}</div></div>",
+                unsafe_allow_html=True)
 
 
 def barra(porcentaje):
