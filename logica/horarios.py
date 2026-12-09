@@ -5,6 +5,7 @@ from io import BytesIO
 from zoneinfo import ZoneInfo
 
 import openpyxl
+import pandas as pd
 from openpyxl.styles import Alignment, Border, Font, Side
 
 from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora, normalizar
@@ -121,6 +122,21 @@ def franjas_de_bloque(inicio, fin):
         if (fin - t) % 50 == 10:  # recreo
             t += 10
     return franjas
+
+
+def grilla_horario(horario):
+    """Devuelve dos tablas de pandas (filas = franjas de 50 min, columnas = días):
+    `texto` con la clase escrita en su primera franja y `curso` con el nombre del curso en todas sus franjas."""
+    franjas = sorted({f for g in horario for _, ini, fin, _ in g["bloques"] for f in franjas_de_bloque(ini, fin)})
+    etiquetas = [f"{minutos_a_hora(a)}/{minutos_a_hora(b)}" for a, b in franjas]
+    texto = pd.DataFrame("", index=etiquetas, columns=DIAS)
+    curso = pd.DataFrame("", index=etiquetas, columns=DIAS)
+    for grupo in horario:
+        for dia, ini, fin, aula in grupo["bloques"]:
+            filas = [etiquetas[k] for k, (a, b) in enumerate(franjas) if a >= ini and b <= fin]
+            texto.loc[filas[0], dia] = f"{grupo['curso']} ({aula}) · Grupo {grupo['grupo']}"
+            curso.loc[filas, dia] = grupo["curso"]
+    return texto, curso
 
 
 def exportar_excel(horario, nombre="", cui="", dni="", escuela="INGENIERÍA INDUSTRIAL"):

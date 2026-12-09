@@ -425,7 +425,7 @@ Se definió una paleta única (azul institucional, dorado y colores de apoyo) pa
 |---|---|---|
 | Nota por curso (nombres largos) | Barras horizontales | Los nombres largos se leen mejor en el eje vertical |
 | Promedio por periodo | Barras verticales | Pocos periodos, comparación directa |
-| Horario semanal | Tabla de rectángulos (formato de la matrícula) | Es el formato que el estudiante ya conoce |
+| Horario semanal | Tabla de pandas con colores por curso | Se lee como un horario real |
 
 #### 5.3.4. Ejemplo de gráfico bien y mal diseñado
 
@@ -464,7 +464,7 @@ ejes.bar_label(barras, padding=3)
 
 `[Figura: gráfico «Nota por curso» de la pantalla Mi libreta.]`
 
-El **horario semanal** se dibuja con otro recurso de Matplotlib: cada celda de la tabla es un `Rectangle` y cada clase de varias franjas es un rectángulo más alto (celda combinada); los textos se colocan con `ejes.text`. La cuadrícula de datos (una fila por franja, una columna por día) se arma antes con un `DataFrame` de pandas. Así la pantalla reproduce el formato del horario de la matrícula.
+El **horario semanal** es una tabla de pandas: un `DataFrame` con una fila por franja de 50 minutos y una columna por día, donde cada clase se escribe en su primera franja. Con `DataFrame.style.apply` se pinta cada curso con un color suave y Streamlit la muestra con `st.table`.
 
 ### 5.6. Gráfico de dispersión
 

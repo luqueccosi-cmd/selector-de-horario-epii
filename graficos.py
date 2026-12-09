@@ -2,19 +2,14 @@
 
 Cada función recibe datos y devuelve una figura; la pantalla la muestra con st.pyplot.
 """
-import textwrap
-from datetime import datetime
-from zoneinfo import ZoneInfo
 
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 import seaborn as sns
 from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Patch
 
 from estilo import AZUL, DORADO, PALETA, TEXTO, bonito
-from logica.horarios import franjas_de_bloque
 from logica.utilidades import DIAS, minutos_a_hora
 
 
@@ -84,53 +79,5 @@ def mapa_de_calor(matriz, minutos, integrantes):
     ejes.set_yticks(np.arange(0, len(minutos), 6) + 0.5, [minutos_a_hora(m) for m in minutos[::6]], rotation=0)
     ejes.xaxis.tick_top()
     ejes.tick_params(length=0)
-    figura.tight_layout()
-    return figura
-
-
-def horario_matricula(horario, nombre="", escuela="INGENIERÍA INDUSTRIAL"):
-    """Dibuja el horario igual que el de la matrícula: una fila por franja, una columna por día."""
-    franjas = sorted({f for g in horario for _, ini, fin, _ in g["bloques"] for f in franjas_de_bloque(ini, fin)})
-
-    # 1. pandas: la cuadrícula de datos (filas = franjas, columnas = días)
-    grilla = pd.DataFrame("", index=[f"{minutos_a_hora(a)}/{minutos_a_hora(b)}" for a, b in franjas], columns=DIAS)
-    alto, tapadas = {}, set()  # alto[(fila, dia)] = cuántas filas ocupa la clase
-    for grupo in horario:
-        for dia, ini, fin, aula in grupo["bloques"]:
-            filas = [k for k, (a, b) in enumerate(franjas) if a >= ini and b <= fin]
-            texto = "\n".join(textwrap.wrap(grupo["curso"], 14) + [f"({aula})", f"Grupo {grupo['grupo']}"])
-            grilla.loc[grilla.index[filas[0]], dia] = texto
-            alto[(filas[0], dia)] = len(filas)
-            tapadas.update((k, dia) for k in filas[1:])
-
-    # 2. Matplotlib: cada celda es un rectángulo; una clase de varias franjas es un rectángulo más alto
-    ancho_hora, ancho_dia, tope = 1.4, 2.2, 2.4  # tope: altura de la cabecera (título, datos y días)
-    ancho = ancho_hora + ancho_dia * len(DIAS)
-    figura, ejes = plt.subplots(figsize=(8.5, 0.62 * (tope + len(franjas))))
-    ejes.set_xlim(0, ancho)
-    ejes.set_ylim(tope + len(franjas), 0)  # el eje y crece hacia abajo
-    ejes.axis("off")
-
-    fecha = datetime.now(ZoneInfo("America/Lima")).strftime("%Y/%m/%d")
-    ejes.text(0, 0.35, "Horario Personalizado", fontsize=14, fontweight="bold", va="center", color="black")
-    ejes.add_patch(Rectangle((0, 0.7), ancho, 0.7, fill=False, linewidth=2))
-    ejes.text(0.1, 1.05, f"NOMBRE: {nombre or '—'}      ESCUELA: {escuela}      FECHA: {fecha}", fontsize=9, va="center", color="black")
-
-    for j, dia in enumerate(DIAS):
-        x = ancho_hora + j * ancho_dia
-        ejes.add_patch(Rectangle((x, 1.6), ancho_dia, 0.8, fill=False, linewidth=1.3))
-        ejes.text(x + ancho_dia / 2, 2.0, dia, ha="center", va="center", fontsize=10, fontweight="bold", color="black")
-    for k, etiqueta in enumerate(grilla.index):
-        y = tope + k
-        ejes.add_patch(Rectangle((0, y), ancho_hora, 1, fill=False, linewidth=1.3))
-        ejes.text(ancho_hora / 2, y + 0.5, etiqueta, ha="center", va="center", fontsize=9, fontweight="bold", color="black")
-        for j, dia in enumerate(DIAS):
-            if (k, dia) in tapadas:
-                continue
-            filas = alto.get((k, dia), 1)
-            x = ancho_hora + j * ancho_dia
-            ejes.add_patch(Rectangle((x, y), ancho_dia, filas, fill=False, linewidth=1.3))
-            ejes.text(x + ancho_dia / 2, y + filas / 2, grilla.loc[etiqueta, dia], ha="center", va="center",
-                      fontsize=9, fontweight="bold", linespacing=1.25, color="black")
     figura.tight_layout()
     return figura
