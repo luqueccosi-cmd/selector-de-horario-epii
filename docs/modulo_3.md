@@ -17,7 +17,7 @@ Con las notas que ya tienes y el peso de cada evaluación, calcula qué nota nec
 ## Fórmula
 meta = (Σ nota × peso + x × peso_falta) / 100  →  **x = (meta × 100 − Σ nota × peso) / peso_falta**
 
-Ejemplo: 12 (30%) y 14 (30%), meta 10.5, final 40% → x = (1050 − 780) / 40 = **6.75**.
+Ejemplo: Examen 1 = 12, Continua 1 = 14, Examen 2 = 13, Continua 2 = 15, Continua 3 = 14 (≈16.67 % cada una), meta 14, Examen 3 = 16.66 % → x = (1400 − 1133.42) / 16.66 = **16.00**.
 
 ## Preguntas que podría hacer el profe
 1. **¿Cómo despejaron la fórmula?** Pasando la suma de lo que ya tengo al otro lado y dividiendo entre el peso de la que falta.

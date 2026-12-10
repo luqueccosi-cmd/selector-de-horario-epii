@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 1 | **Mi libreta** | Sube tu libreta (PDF) → promedio ponderado, créditos aprobados, notas por curso y gráfica | Leer un PDF (pdfplumber + `re`) y calcular con Pandas |
 | 2 | **Malla** | Muestra tu malla (2017 o 2025) con cada curso en verde (aprobado), azul (puedes llevarlo) o gris (bloqueado). Créditos faltantes | Prerrequisitos con diccionarios y conjuntos |
-| 3 | **¿Qué nota necesito?** | Con tus notas parciales y los pesos del curso, calcula la nota mínima del examen final para aprobar o llegar a una meta | Despejar una fórmula y validar entradas |
+| 3 | **¿Qué nota necesito?** | Con tus Exámenes y Continuas (1 a 3) y sus pesos, calcula la nota mínima que falta para aprobar o llegar a una meta | Despejar una fórmula y validar entradas |
 | 4 | **Generador de horarios** | Elige cursos, **fija docentes** (ej. Análisis de Datos → Cecilia Cuadros), rellena docentes "POR ASIGNAR" y genera **todas las combinaciones sin cruces**, ordenadas por menos horas libres. Exporta a Excel | `itertools.product` + función `hay_cruce()` |
 | 5 | **Horas libres del grupo** | Cada integrante carga su horario y la app muestra en qué horas **todos** están libres para reunirse | Intersección de conjuntos (`&`) |
 | 6 | **Aulas libres** | Eliges día y hora → aulas que no tienen clase en ese momento (para estudiar o reunirse) | Filtros de Pandas sobre el plan de funcionamiento |

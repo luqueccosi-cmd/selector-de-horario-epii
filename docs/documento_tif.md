@@ -609,7 +609,7 @@ Con la **libreta de ejemplo ficticia** (5 cursos aprobados) y la malla 2025:
 | Cursos aprobados | 5 |
 | Cursos que puede llevar a continuación | 18 |
 
-**Nota necesaria:** con un primer parcial de 12 (30 %), un segundo parcial de 14 (30 %) y una meta de 10.5, el examen final (40 %) debe ser de al menos **6.75**.
+**Nota necesaria:** con Examen 1 = 12, Continua 1 = 14, Examen 2 = 13, Continua 2 = 15 y Continua 3 = 14 (cada evaluación pesa 1/6, unos 16.67 %) y una meta de 14, el Examen 3 debe ser de al menos **16.00**.
 
 **Generador de horarios** (plan 2026-B, malla 2025), con cuatro cursos de ejemplo: Análisis de datos 1, Física 1, Fundamentos de la ciencia de datos y Geometría descriptiva.
 

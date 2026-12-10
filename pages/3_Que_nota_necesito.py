@@ -15,9 +15,9 @@ with izquierda:
     with panel("Tus evaluaciones", "lista"):
         st.caption("Llena tus evaluaciones. **Deja vacía la nota de la que te falta.**")
         ejemplo = pd.DataFrame({
-            "evaluación": ["Parcial 1", "Parcial 2", "Examen final"],
-            "peso (%)": [30.0, 30.0, 40.0],
-            "nota": [12.0, 14.0, None],
+            "evaluación": ["Examen 1", "Continua 1", "Examen 2", "Continua 2", "Examen 3", "Continua 3"],
+            "peso (%)": [16.67, 16.67, 16.67, 16.67, 16.66, 16.66],
+            "nota": [12.0, 14.0, 13.0, 15.0, None, 14.0],
         })
         # num_rows="dynamic" permite agregar y borrar filas
         tabla = st.data_editor(ejemplo, num_rows="dynamic", hide_index=True)
