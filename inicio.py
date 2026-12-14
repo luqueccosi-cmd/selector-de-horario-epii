@@ -15,8 +15,11 @@ estado = st.session_state
 
 
 @st.cache_data
-def plan_desde_ruta(ruta):
-    """Lee un plan de funcionamiento del disco una sola vez."""
+def plan_desde_ruta(ruta, version):
+    """Lee un plan de funcionamiento del disco una sola vez.
+
+    version cambia si cambia el Excel o el lector: así no se queda guardado un plan leído a la antigua.
+    """
     return leer_plan(ruta)
 
 
@@ -84,7 +87,11 @@ with panel("3. Plan de funcionamiento", "calendario"):
     elegido = st.selectbox("Semestre", planes, index=indice, format_func=lambda ruta: ruta.stem, key="w_plan")
     propio = st.file_uploader("O sube otro plan (Excel)", type="xlsx", key="w_plan_propio")
     try:
-        estado["plan"] = leer_plan(propio) if propio else plan_desde_ruta(elegido)
+        if propio:
+            estado["plan"] = leer_plan(propio)
+        else:
+            version = (elegido.stat().st_mtime, Path("logica/lector_plan.py").stat().st_mtime)
+            estado["plan"] = plan_desde_ruta(elegido, version)
         estado["plan_archivo"] = None if propio else elegido.name
     except Exception as error:
         estado.pop("plan", None)
