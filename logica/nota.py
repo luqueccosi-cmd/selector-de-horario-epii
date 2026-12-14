@@ -28,5 +28,5 @@ def calcular_nota_necesaria(evaluaciones, meta):
     if necesaria > 20:
         return necesaria, f"No alcanza: necesitarías {necesaria:.2f}, y la nota máxima es 20."
     if necesaria <= 0:
-        return necesaria, "Ya llegaste a la meta, aunque saques 0."
+        return 0, "Ya llegaste a la meta, aunque saques 0."  # no hay notas negativas
     return necesaria, f"Necesitas sacar {necesaria:.2f} para llegar a {meta}."
