@@ -92,6 +92,11 @@ if resultado:
 
         tabla = pd.DataFrame(horario_a_tabla(horario))
         mostrar_horario(horario)
+        for grupo in horario:
+            if grupo.get("faltan_lab"):
+                st.warning(f"**{grupo['curso']}** (grupo {grupo['grupo']}): faltan "
+                           f"{grupo['faltan_lab']} horas de laboratorio. El plan no dice qué día ni a qué hora.",
+                           icon=":material/science:")
         st.dataframe(tabla[["curso", "grupo", "docente", "dia", "inicio", "fin", "aula"]], hide_index=True)
 
         izquierda, derecha = st.columns(2)

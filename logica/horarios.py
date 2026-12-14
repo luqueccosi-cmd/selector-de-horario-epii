@@ -31,13 +31,15 @@ def armar_grupos(plan, curso, docente=None):
     filas = plan[plan["curso"].map(normalizar) == curso]
     grupos = []
     for (codigo, grupo), datos in filas.groupby(["codigo", "grupo"]):
-        docente_grupo = datos["docente"].iloc[0]
-        if docente and docente != docente_grupo:
+        docente_grupo = datos["docente"].iloc[0]  # el de la primera fila (teoría)
+        # el docente elegido puede ser el de teoría o el del laboratorio
+        if docente and docente not in datos["docente"].values:
             continue
         grupos.append({
             "curso": datos["curso"].iloc[0],
             "grupo": grupo,
             "docente": docente_grupo,
+            "faltan_lab": int(datos["faltan_lab"].iloc[0]),
             "bloques": [(f.dia, hora_a_minutos(f.hora_inicio), hora_a_minutos(f.hora_fin), f.aula)
                         for f in datos.itertuples()],
         })
