@@ -3,6 +3,9 @@ import pandas as pd
 import streamlit as st
 
 from estilo import encabezado, metricas, mostrar_horario, panel
+from logica.lector_plan import leer_malla
+from logica.libreta import semestre_que_toca
+from logica.malla import cruzar_libreta, estado_cursos
 from logica.horarios import (LIMITE_COMBINACIONES, armar_grupos, contar_combinaciones,
                              exportar_excel, generar_horarios, horario_a_tabla, minutos_libres)
 from logica.utilidades import DIAS, hora_a_minutos, normalizar
@@ -20,15 +23,30 @@ if plan is None:
 # Solo los cursos de tu malla
 anio = st.session_state.get("malla_anio", 2025)
 plan = plan[plan["plan"] == anio]
+
+# Con la libreta se calcula aquí mismo qué puedes llevar (no hace falta abrir antes la Malla)
+libreta = st.session_state.get("libreta")
+habilitados = st.session_state.get("habilitados", [])
+semestre = 10
+if libreta is not None:
+    malla = leer_malla(anio)
+    aprobados = cruzar_libreta(libreta, malla)[0] | set(st.session_state.get(f"simulados_{anio}", []))
+    estados = estado_cursos(malla, aprobados)
+    habilitados = [c.curso for c in malla.itertuples() if estados[c.codigo] == "habilitado"]
+    semestre = semestre_que_toca(libreta)
 nombres = dict(zip(plan["curso"].map(normalizar), plan["curso"]))  # normalizado -> nombre
 
 # --- 1. Cursos ---
 with panel("1. Elige tus cursos", "libro"):
-    habilitados = {normalizar(c) for c in st.session_state.get("habilitados", [])}
+    semestre = st.selectbox("Estoy en el semestre", list(range(1, 11)), index=semestre - 1,
+                            help="Se muestran los cursos de este semestre y los que debas de semestres anteriores.")
+    nombres_semestre = set(plan.loc[plan["semestre"] <= semestre, "curso"].map(normalizar))
+    habilitados = {normalizar(c) for c in habilitados}
     solo_habilitados = False
     if habilitados:
         solo_habilitados = st.checkbox("Mostrar solo los cursos que puedo llevar (según la Malla)", True)
-    opciones = sorted(nombres[n] for n in nombres if not solo_habilitados or n in habilitados)
+    opciones = sorted(nombres[n] for n in nombres_semestre
+                      if not solo_habilitados or n in habilitados)
     elegidos = st.multiselect("Cursos", opciones)
     cursos = [normalizar(nombre) for nombre in elegidos]  # de vuelta al nombre normalizado
 

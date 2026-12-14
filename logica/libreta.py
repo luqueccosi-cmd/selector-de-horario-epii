@@ -9,6 +9,13 @@ def cursos_aprobados(libreta):
     return libreta[libreta["nota"] >= NOTA_APROBATORIA]
 
 
+def semestre_que_toca(libreta):
+    """Devuelve el semestre (1 a 10) que sigue al último que aparece en la libreta."""
+    # la libreta da año y semestre del año: año 2, semestre 1 es el semestre 3
+    ultimo = ((libreta["anio"] - 1) * 2 + libreta["semestre"]).max()
+    return min(10, int(ultimo) + 1)
+
+
 def calcular_promedio_ponderado(libreta):
     """Devuelve la suma de (nota x créditos) entre la suma de créditos."""
     if libreta["creditos"].sum() == 0:

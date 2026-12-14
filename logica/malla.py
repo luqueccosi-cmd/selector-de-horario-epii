@@ -15,6 +15,11 @@ def cruzar_libreta(libreta, malla):
     for fila in libreta.itertuples():
         if fila.nota >= NOTA_APROBATORIA:
             nombre = normalizar(fila.curso)
+            # La libreta corta los nombres muy largos: buscamos el único curso que empieza así
+            if nombre not in codigo_por_nombre and len(nombre) >= 30:
+                parecidos = [n for n in codigo_por_nombre if n.startswith(nombre)]
+                if len(parecidos) == 1:
+                    nombre = parecidos[0]
             if nombre in codigo_por_nombre:
                 aprobados.add(codigo_por_nombre[nombre])
             else:
