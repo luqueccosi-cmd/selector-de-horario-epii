@@ -3,28 +3,31 @@
 Cada integrante explica **su módulo**: qué hace, qué archivo de `logica/` usa, qué librería aparece y una demo corta.
 Regla: si no lo puedes explicar con tus palabras, no está terminado.
 
-## Quién explica qué
+## Quién explica qué (en orden de exposición, unos 90 segundos cada uno)
 
-| Módulo | Archivos | Libs principales | Responsable |
+| # | Integrante | Explica | Archivos |
 |---|---|---|---|
-| Mi libreta | `logica/lector_libreta.py`, `logica/libreta.py`, `pages/1_Mi_libreta.py` | pdfplumber, pandas, NumPy, Matplotlib | por asignar |
-| Malla | `logica/malla.py`, `pages/2_Malla.py` | pandas, conjuntos (`set`), Plotly | por asignar |
-| ¿Qué nota necesito? | `logica/nota.py`, `pages/3_Que_nota_necesito.py` | pandas (`data_editor`) | por asignar |
-| **Horarios** | `logica/horarios.py`, `logica/lector_plan.py`, `pages/4_Horarios.py` | `itertools.product`, openpyxl, Matplotlib | **Jhosep Luque** |
-| Horas libres del grupo | `logica/horas_libres.py`, `pages/5_Horas_libres_grupo.py` | conjuntos, NumPy, Seaborn | por asignar |
-| Aulas libres | `logica/aulas.py`, `pages/6_Aulas_libres.py` | pandas, Matplotlib | por asignar |
-| Progreso y diseño | `logica/progreso.py`, `estilo.py` | json | por asignar |
+| 1 | Choque Chancolla, Maricielo | Presentación, Cargar datos y ¿Qué nota necesito? | `inicio.py`, `logica/nota.py`, `pages/3_Que_nota_necesito.py` |
+| 2 | Flores Farje, Cesar Fernando | Mi libreta | `logica/lector_libreta.py`, `logica/libreta.py`, `pages/1_Mi_libreta.py` |
+| 3 | Pari Ccolloccollo, Diago Andrei | Malla | `logica/malla.py`, `pages/2_Malla.py` |
+| 4 | Luque Ccosi, Jhosep Manuel | Horarios | `logica/horarios.py`, `pages/4_Horarios.py` |
+| 5 | Mamani Huahuachampi, Diego Armando | Horas libres del grupo | `logica/horas_libres.py`, `pages/5_Horas_libres_grupo.py`, `mapa_libres` en `graficos.py` |
+| 6 | Maquera Condori, Adriana Milen | Plan de funcionamiento y Aulas libres | `logica/lector_plan.py`, `logica/aulas.py`, `pages/6_Aulas_libres.py` |
+| 7 | Layme Aguilar, Luz Angela | Inicio, guardar progreso, diseño y cierre | `pages/0_Panel.py`, `logica/progreso.py`, `app.py`, `estilo.py` |
 
-Integrantes: Choque Chancolla, Maricielo · Flores Farje, Cesar Fernando · Layme Aguilar, Luz Angela ·
-Luque Ccosi, Jhosep Manuel · Mamani Huahuachampi, Diego Armando · Maquera Condori, Adriana Milen ·
-Pari Ccolloccollo, Diago Andrei.
+## Qué dice cada uno
+1. **Maricielo:** el problema (la información está dispersa), cómo se suben la libreta y el plan, y cómo se despeja la nota que falta.
+2. **Cesar:** `pdfplumber` saca el texto del PDF, `re` separa cada curso y `np.average` calcula el promedio ponderado.
+3. **Diago:** se puede llevar un curso si sus prerrequisitos son un subconjunto de los aprobados (`<=`) y hay créditos suficientes.
+4. **Jhosep:** ver «Tu parte», abajo.
+5. **Diego:** `esta_libre` revisa minuto a minuto, `tabla_libres` anota quién está libre y `sns.heatmap` lo pinta.
+6. **Adriana:** `openpyxl` recorre el Excel del plan fila por fila; un aula está libre si no tiene clase en esas franjas.
+7. **Luz:** el resumen del Inicio, el archivo `.json` del progreso y las conclusiones. De `estilo.py` basta decir que da colores y tarjetas.
 
-## Orden sugerido (unos 10 minutos)
-1. Presentación y problema: la información del estudiante está dispersa (libreta, malla, plan, horarios).
-2. Demo de punta a punta: cargar datos → Inicio.
-3. Un módulo por integrante, en el orden de la tabla.
-4. Arquitectura en una diapositiva: `logica/` (algoritmos) → `pages/` (pantallas) → `estilo.py` y `graficos.py` (presentación).
-5. Cierre: qué aprendimos y mejoras futuras (guardar el progreso en la nube, publicar en Streamlit Cloud).
+## Orden
+1. Maricielo presenta y hace la demo de cargar datos.
+2. Siguen los demás en el orden de la tabla.
+3. Luz cierra: cómo está organizado (`logica/` → `pages/` → `estilo.py` y `graficos.py`), qué aprendimos y mejoras futuras (guardar el progreso en la nube, elegir el grupo de cada curso).
 
 ## Tu parte: Horarios (Jhosep)
 - **Idea:** elegir cursos y mostrar todas las combinaciones de grupos que no se cruzan.

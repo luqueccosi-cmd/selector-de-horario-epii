@@ -1,7 +1,7 @@
 # Panel y guardado de progreso
 
 ## Qué hace
-- **Panel:** resumen con tarjetas: promedio, créditos, cursos que puedes llevar, avance de la carrera, clases de hoy y accesos.
+- **Panel:** resumen con tarjetas: avance de la malla, créditos, cursos que puedes llevar, próximas clases y accesos.
 - **Guardar progreso:** descarga un archivo `.json` con tus notas, malla y horario elegido. Al volver, lo cargas y retomas. No hay cuentas ni servidor.
 
 ## Librerías y funciones clave
@@ -14,11 +14,11 @@
 ## Flujo
 1. En "Cargar datos" subes la libreta y eliges malla y plan.
 2. "Guardar mi progreso" crea el JSON con `crear_progreso()`.
-3. Otro día: "Cárgalo aquí" lee el archivo con `leer_progreso()`, valida y restaura la sesión.
+3. Otro día: en «Retomar mi progreso guardado» lee el archivo con `leer_progreso()`, valida y restaura la sesión.
 4. El Panel calcula todo con los mismos datos de la sesión.
 
 ## Qué se guarda y qué no
-Se guarda: cursos y notas, malla, nombre que escribiste, horario elegido y cursos simulados. **No** se guarda el nombre completo ni el DNI de la libreta (nunca se leen).
+Se guarda: cursos y notas, malla, nombre que escribiste, horario elegido y cursos simulados. **No** se guardan el C.U.I., el nombre completo ni el DNI leídos de la libreta: solo quedan en la sesión para el Excel del horario.
 
 ## Preguntas que podría hacer el profe
 1. **¿Por qué un archivo y no una cuenta?** Una cuenta exige servidor, base de datos y seguridad de contraseñas, y guardaría datos personales. El archivo queda en el computador de cada estudiante.

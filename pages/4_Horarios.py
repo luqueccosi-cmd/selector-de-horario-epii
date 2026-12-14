@@ -34,6 +34,8 @@ if libreta is not None:
     estados = estado_cursos(malla, aprobados)
     habilitados = [c.curso for c in malla.itertuples() if estados[c.codigo] == "habilitado"]
     semestre = semestre_que_toca(libreta)
+elif not st.session_state.get(f"simulados_{anio}"):
+    habilitados = []  # sin libreta ni cursos simulados no se filtra nada
 nombres = dict(zip(plan["curso"].map(normalizar), plan["curso"]))  # normalizado -> nombre
 
 # --- 1. Cursos ---

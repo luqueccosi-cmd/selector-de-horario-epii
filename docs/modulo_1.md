@@ -5,11 +5,11 @@ Muestra el promedio ponderado, los créditos aprobados y las notas por curso.
 
 ## Librerías y funciones clave
 - `pandas`: filtrar `libreta[libreta["nota"] >= NOTA_APROBATORIA]`, `sum()`, `groupby()`.
-- `streamlit`: `st.metric`, `st.columns`, `st.dataframe`, `st.session_state`.
+- `streamlit`: `st.pyplot`, `st.dataframe`, `st.session_state`.
 - `matplotlib`: `plt.barh` y `plt.bar` (en `graficos.py`). `numpy`: `np.average` para el promedio ponderado.
 
 ## Flujo
-1. Toma la libreta que se subió en Inicio.
+1. Toma la libreta que se subió en «Cargar datos».
 2. Calcula promedio = Σ(nota × créditos) / Σ(créditos).
 3. Filtra los aprobados y suma sus créditos.
 4. Muestra los números, la gráfica y la tabla.

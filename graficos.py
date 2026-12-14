@@ -1,16 +1,12 @@
-"""Todas las gráficas de la app, hechas con Matplotlib (y Seaborn para el mapa de calor).
+"""Todas las gráficas de la app, hechas con Matplotlib (y Seaborn para la cuadrícula de horas libres).
 
 Cada función recibe datos y devuelve una figura; la pantalla la muestra con st.pyplot.
 """
 
 import matplotlib.pyplot as plt
-import numpy as np
 import seaborn as sns
-from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.patches import Patch
 
-from estilo import AZUL, DORADO, PALETA, TEXTO, bonito
-from logica.utilidades import DIAS, minutos_a_hora
+from estilo import AZUL, DORADO, PALETA, TEXTO
 
 
 def preparar_estilo():
@@ -47,14 +43,11 @@ def grafico_periodos(periodos):
     return figura
 
 
-def mapa_de_calor(matriz, minutos, integrantes):
-    """Mapa de calor con Seaborn. `matriz` tiene una fila por franja y una columna por día."""
-    colores = LinearSegmentedColormap.from_list("crema_azul", ["#F4F1E8", AZUL])
-    figura, ejes = plt.subplots(figsize=(7, 8.5))
-    sns.heatmap(np.array(matriz), ax=ejes, cmap=colores, vmin=0, vmax=integrantes, linewidths=0,
-                xticklabels=DIAS, yticklabels=6, cbar_kws={"label": "Integrantes libres", "shrink": 0.6, "ticks": range(integrantes + 1)})
-    ejes.set_yticks(np.arange(0, len(minutos), 6) + 0.5, [minutos_a_hora(m) for m in minutos[::6]], rotation=0)
-    ejes.xaxis.tick_top()
-    ejes.tick_params(length=0)
-    figura.tight_layout()
+def mapa_libres(cuantos, quienes, integrantes):
+    """Cuadrícula de Seaborn: el color sale de `cuantos` y el texto de `quienes`."""
+    figura, ejes = plt.subplots(figsize=(8, 6 + 2 * integrantes))  # más integrantes, filas más altas
+    sns.heatmap(cuantos, ax=ejes, cmap="Greens", vmin=0, vmax=integrantes, annot=quienes, fmt="",
+                linewidths=1, linecolor="lightgray", cbar=False)
+    ejes.xaxis.tick_top()  # los días arriba
+    ejes.tick_params(axis="y", rotation=0)  # las horas en horizontal
     return figura

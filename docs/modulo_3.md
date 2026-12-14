@@ -4,7 +4,7 @@
 Con las notas que ya tienes y el peso de cada evaluación, calcula qué nota necesitas en la que falta para llegar a tu meta.
 
 ## Librerías y funciones clave
-- `streamlit`: `st.data_editor`, `st.number_input`, `st.metric`.
+- `streamlit`: `st.data_editor`, `st.number_input`, `st.columns`.
 - `pandas`: `DataFrame`, `isna()`, `iterrows()`.
 - Python: `sum`, `try/except ValueError`.
 
@@ -22,6 +22,6 @@ Ejemplo: Examen 1 = 12, Continua 1 = 14, Examen 2 = 13, Continua 2 = 15, Continu
 ## Preguntas que podría hacer el profe
 1. **¿Cómo despejaron la fórmula?** Pasando la suma de lo que ya tengo al otro lado y dividiendo entre el peso de la que falta.
 2. **¿Qué pasa si sale más de 20?** Se avisa que no alcanza.
-3. **¿Y si sale negativa?** Ya llegaste a la meta.
+3. **¿Y si la cuenta sale negativa?** Ya llegaste a la meta y se muestra 0.
 4. **¿Cómo validan los datos?** Con `if` que lanzan `ValueError`; la pantalla lo atrapa con `try/except`.
 5. **¿Por qué el cálculo está aparte de la pantalla?** Para probarlo sin Streamlit.

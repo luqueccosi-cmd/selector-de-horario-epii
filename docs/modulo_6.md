@@ -6,7 +6,7 @@ Eliges día y hora y te muestra las aulas sin clase en ese momento y hasta qué 
 ## Librerías y funciones clave
 - `pandas`: `groupby("aula")` y filtros `plan[plan["aula"] != "SIN AULA"]`.
 - Conjuntos de franjas de 10 minutos: `(dia, minuto) in ocupadas`.
-- `matplotlib`: `barh` por día para la ocupación semanal del aula (en `graficos.py`).
+- `pandas`: la ocupación semanal del aula se muestra como tabla de horario (`mostrar_horario`).
 - `streamlit`: `selectbox`, `time_input`, `slider`, `dataframe`.
 
 ## Flujo

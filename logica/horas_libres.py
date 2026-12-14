@@ -2,8 +2,10 @@
 import re
 
 import openpyxl
+import pandas as pd
 import pdfplumber
 
+from logica.horarios import FRANJAS_MATRICULA
 from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora, quitar_tildes
 
 PASO = 10                         # cada franja dura 10 minutos
@@ -109,10 +111,29 @@ def libres_comunes(lista_ocupadas):
     return comunes
 
 
-def cuantos_libres(lista_ocupadas):
-    """Devuelve un diccionario (dia, minuto) -> n.º de integrantes libres en esa franja."""
-    return {franja: sum(franja not in ocupadas for ocupadas in lista_ocupadas)
-            for franja in todas_las_franjas()}
+def esta_libre(ocupadas, dia, inicio, fin):
+    """¿La persona no tiene clase en ningún minuto de esa franja?"""
+    for minuto in range(inicio, fin, PASO):
+        if (dia, minuto) in ocupadas:
+            return False
+    return True
+
+
+def tabla_libres(nombres, lista_ocupadas):
+    """Devuelve dos tablas (filas = horas, columnas = días): cuántos están libres y quiénes."""
+    horas = []
+    cuantos = {dia: [] for dia in DIAS}
+    quienes = {dia: [] for dia in DIAS}
+    for inicio, fin in FRANJAS_MATRICULA:
+        horas.append(f"{minutos_a_hora(inicio)}/{minutos_a_hora(fin)}")
+        for dia in DIAS:
+            libres = []
+            for nombre, ocupadas in zip(nombres, lista_ocupadas):
+                if esta_libre(ocupadas, dia, inicio, fin):
+                    libres.append(nombre)
+            cuantos[dia].append(len(libres))
+            quienes[dia].append("\n".join(libres))  # un nombre debajo de otro
+    return pd.DataFrame(cuantos, index=horas), pd.DataFrame(quienes, index=horas)
 
 
 def bloques_libres(franjas, minimo=0):

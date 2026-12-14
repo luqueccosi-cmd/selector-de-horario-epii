@@ -1,13 +1,12 @@
 """Módulo 5: pantalla Horas libres del grupo."""
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 import streamlit as st
 
 from estilo import encabezado, metricas, panel
-from graficos import mapa_de_calor
-from logica.horas_libres import (bloques_libres, cuantos_libres, libres_comunes, ocupadas_desde_excel, ocupadas_desde_pdf,
-                                 ocupadas_desde_horario, ocupadas_desde_tabla)
+from graficos import mapa_libres
+from logica.horas_libres import (bloques_libres, libres_comunes, ocupadas_desde_excel, ocupadas_desde_pdf,
+                                 ocupadas_desde_horario, ocupadas_desde_tabla, tabla_libres)
 from logica.utilidades import DIAS
 
 encabezado("HORARIOS Y AULAS", "Horas libres del grupo",
@@ -56,7 +55,25 @@ if len(ocupadas) < 2:
     st.info("Carga al menos 2 horarios para ver las horas libres.")
     st.stop()
 
-with panel("Cuándo están todos libres", "calendario"):
+with panel("Horas libres del grupo", "calendario"):
+    st.caption("En cada casilla salen **los que están libres**. Cuanto más fuerte el verde, más son. "
+               "En blanco, todos tienen clase.")
+    # Como en LettuceMeet: se marca a quiénes ver (al inicio, todos)
+    ver_nombres, ver_ocupadas = [], []
+    for i in range(len(nombres)):
+        if st.checkbox(f"Ver a {nombres[i]}", value=True, key=f"ver_{i}"):
+            ver_nombres.append(nombres[i])
+            ver_ocupadas.append(ocupadas[i])
+    if not ver_nombres:
+        st.info("Marca al menos un integrante.")
+        st.stop()
+
+    cuantos, quienes = tabla_libres(ver_nombres, ver_ocupadas)
+    figura = mapa_libres(cuantos, quienes, len(ver_nombres))
+    st.pyplot(figura)
+    plt.close(figura)
+
+with panel("Cuándo están todos libres", "grupo"):
     minimo = st.slider("Duración mínima del bloque (minutos)", 30, 240, 60, step=30)
     bloques = bloques_libres(libres_comunes(ocupadas), minimo)
     if bloques:
@@ -65,11 +82,3 @@ with panel("Cuándo están todos libres", "calendario"):
         st.dataframe(pd.DataFrame(bloques, columns=["día", "desde", "hasta", "minutos"]), hide_index=True)
     else:
         st.warning("No hay ningún bloque en que todos estén libres con esa duración.")
-
-with panel("Mapa de calor: cuántos están libres en cada franja", "mapa"):
-    conteo = cuantos_libres(ocupadas)
-    minutos = sorted({m for _, m in conteo})
-    matriz = np.array([[conteo[(dia, m)] for dia in DIAS] for m in minutos])  # una fila por franja
-    figura = mapa_de_calor(matriz, minutos, len(ocupadas))
-    st.pyplot(figura)
-    plt.close(figura)
