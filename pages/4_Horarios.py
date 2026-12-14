@@ -38,9 +38,6 @@ nombres = dict(zip(plan["curso"].map(normalizar), plan["curso"]))  # normalizado
 
 # --- 1. Cursos ---
 with panel("1. Elige tus cursos", "libro"):
-    if libreta is not None:
-        st.caption(f"Según tu libreta te toca el semestre {semestre}: verás sus cursos "
-                   "y los que debas de semestres anteriores.")
     nombres_semestre = set(plan.loc[plan["semestre"] <= semestre, "curso"].map(normalizar))
     habilitados = {normalizar(c) for c in habilitados}
     solo_habilitados = False
