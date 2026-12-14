@@ -9,12 +9,13 @@ import streamlit as st
 from estilo import barra, bonito, hero, icono
 from logica.lector_plan import leer_malla
 from logica.malla import cruzar_libreta, resumen_avance
+from logica.utilidades import nombre_corto
 from logica.utilidades import DIAS, minutos_a_hora
 
 estado = st.session_state
 # La hora se toma de Lima: en la nube el servidor usa otra zona horaria
 ahora = datetime.now(ZoneInfo("America/Lima"))
-nombre = estado.get("nombre", "")
+nombre = nombre_corto(estado.get("nombre", ""))
 
 libreta = estado.get("libreta")
 anio = estado.setdefault("malla_anio", 2025)

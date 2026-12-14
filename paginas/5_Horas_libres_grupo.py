@@ -9,7 +9,7 @@ from graficos import mapa_libres
 from logica import nube
 from logica.horas_libres import (bloques_libres, franjas_ocupadas, libres_comunes, ocupadas_desde_excel, ocupadas_desde_pdf,
                                  ocupadas_desde_horario, ocupadas_desde_tabla, tabla_libres)
-from logica.utilidades import DIAS
+from logica.utilidades import DIAS, nombre_corto
 
 encabezado("HORARIOS Y AULAS", "Horas libres del grupo",
            "Junta a tu grupo con un código y verás cuándo todos están libres.")
@@ -17,7 +17,7 @@ encabezado("HORARIOS Y AULAS", "Horas libres del grupo",
 def cargar_de_mi_grupo():
     """Crear o unirse a un grupo con un código. Devuelve (nombres, ocupadas) de sus integrantes."""
     sesion = st.session_state["sesion"]
-    nombre = st.session_state.get("nombre", "")
+    nombre = nombre_corto(st.session_state.get("nombre", ""))
     nombres, ocupadas = [], []
     with panel("Mi grupo", "grupo"):
         izquierda, derecha = st.columns(2)
@@ -49,12 +49,13 @@ def cargar_de_mi_grupo():
         st.markdown("Invita con este código:")
         st.code(codigo, language=None)
         for fila in nube.integrantes(proyecto(), sesion, codigo):
+            quien = nombre_corto(fila["nombre"])
             if fila["horario"]:
-                nombres.append(fila["nombre"])
+                nombres.append(quien)
                 ocupadas.append(franjas_ocupadas(fila["horario"]))
-                st.write(f"✅ {fila['nombre']}")
+                st.write(f"✅ {quien}")
             else:
-                st.write(f"⏳ {fila['nombre']}: todavía no guarda su horario del semestre.")
+                st.write(f"⏳ {quien}: todavía no guarda su horario del semestre.")
         if not st.session_state.get("mi_horario"):
             st.warning("Aún no guardas tu horario del semestre: hazlo en «Cargar datos» o en «Horarios».")
         if st.button("Salir de este grupo", icon=":material/logout:"):
@@ -122,7 +123,7 @@ if len(ocupadas) < 2:
     st.stop()
 
 with panel("Horas libres del grupo", "calendario"):
-    st.caption("En cada casilla salen **los que están libres**. Cuanto más fuerte el verde, más son. "
+    st.caption("En cada casilla salen **los que están libres**. Cuanto más fuerte el color, más son. "
                "En blanco, todos tienen clase.")
     # Como en LettuceMeet: se marca a quiénes ver (al inicio, todos)
     ver_nombres, ver_ocupadas = [], []

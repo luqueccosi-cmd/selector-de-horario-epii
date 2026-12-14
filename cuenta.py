@@ -8,6 +8,7 @@ from estilo import DIBUJO_BANNER, icono
 from logica import nube
 from logica.lector_plan import leer_plan
 from logica.progreso import crear_progreso, leer_progreso
+from logica.utilidades import nombre_corto
 
 RUTA_PLANES = Path("datos/planes_funcionamiento")
 FONDO = Path("assets/fondo_unsa.jpg")
@@ -127,7 +128,7 @@ def mostrar_ingreso():
                 except ValueError as error:
                     st.error(str(error))
         with registrar, st.form("registro"):
-            nombre = st.text_input("¿Cómo te llamas?", placeholder="Tu nombre")
+            nombre = st.text_input("¿Cómo te llamas?", placeholder="Un solo nombre, ej.: Ana")
             correo = st.text_input("Correo", placeholder="tucorreo@unsa.edu.pe", key="correo_nuevo")
             clave = st.text_input("Contraseña (mínimo 6 caracteres)", type="password", key="clave_nueva")
             acepto = st.checkbox("Acepto que se guarden en la nube mis notas, malla y horario "
@@ -154,7 +155,8 @@ def guardar_si_cambio():
     if contenido != estado.get("guardado"):
         try:
             nube.guardar(proyecto(), estado["sesion"], contenido)
-            nube.actualizar_en_grupos(proyecto(), estado["sesion"], estado.get("nombre", ""), mis_horas_ocupadas())
+            nube.actualizar_en_grupos(proyecto(), estado["sesion"], nombre_corto(estado.get("nombre", "")),
+                                      mis_horas_ocupadas())
             estado["guardado"] = contenido
         except ValueError as error:
             st.sidebar.warning(f"No se guardó tu avance: {error}")

@@ -47,3 +47,15 @@ def hora_a_minutos(hora):
 def minutos_a_hora(minutos):
     """470 -> '07:50'"""
     return f"{minutos // 60:02d}:{minutos % 60:02d}"
+
+
+def nombre_corto(nombre):
+    """Un solo nombre para saludar, así no se ve recargado.
+
+    "Ana María Quispe" da "Ana"; con el formato de la libreta, "QUISPE/ROJAS, ANA MARÍA" da "Ana".
+    """
+    partes = str(nombre or "").split(",")[-1].split()
+    if not partes:
+        return ""
+    primero = partes[0]
+    return primero.capitalize() if primero.isupper() or primero.islower() else primero

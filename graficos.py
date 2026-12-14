@@ -46,7 +46,7 @@ def grafico_periodos(periodos):
 def mapa_libres(cuantos, quienes, integrantes):
     """Cuadrícula de Seaborn: el color sale de `cuantos` y el texto de `quienes`."""
     figura, ejes = plt.subplots(figsize=(8, 6 + 2 * integrantes))  # más integrantes, filas más altas
-    sns.heatmap(cuantos, ax=ejes, cmap="Greens", vmin=0, vmax=integrantes, annot=quienes, fmt="",
+    sns.heatmap(cuantos, ax=ejes, cmap=sns.light_palette(GUINDA, as_cmap=True), vmin=0, vmax=integrantes, annot=quienes, fmt="",
                 linewidths=1, linecolor="lightgray", cbar=False)
     ejes.xaxis.tick_top()  # los días arriba
     ejes.tick_params(axis="y", rotation=0)  # las horas en horizontal

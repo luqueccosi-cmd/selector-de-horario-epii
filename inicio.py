@@ -9,7 +9,7 @@ from logica.horas_libres import horario_desde_pdf
 from logica.lector_libreta import leer_datos_estudiante, leer_libreta
 from logica.lector_plan import leer_malla, leer_plan
 from logica.libreta import unir_libretas
-from logica.utilidades import detectar_malla
+from logica.utilidades import detectar_malla, nombre_corto
 
 RUTA_PLANES = Path("datos/planes_funcionamiento")
 planes = sorted(RUTA_PLANES.glob("*.xlsx"), reverse=True)
@@ -107,6 +107,10 @@ with panel("4. Mi horario de este semestre", "calendario"):
 
 # --- Mi cuenta ---
 with panel("Mi cuenta", "lista"):
+    actual = nombre_corto(estado.get("nombre", ""))
+    apodo = st.text_input("¿Cómo quieres que te llame la app?", actual, max_chars=20).strip()
+    if apodo and apodo != actual:
+        estado["nombre"] = apodo
     st.caption("Tu avance se guarda solo. Si quieres, puedes borrar de la nube tus notas, tu horario y tus grupos.")
     if st.button("Borrar mis datos de la nube y salir", icon=":material/delete:"):
         try:

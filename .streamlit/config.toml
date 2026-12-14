@@ -10,3 +10,7 @@ blueColor = "#99293F"
 blueBackgroundColor = "#F6E9EB"
 blueTextColor = "#650A1B"
 linkColor = "#99293F"
+# los avisos de éxito (p. ej. «Horario guardado») en guinda en vez de verde
+greenColor = "#650A1B"
+greenBackgroundColor = "#F6E9EB"
+greenTextColor = "#650A1B"
