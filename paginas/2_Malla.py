@@ -10,7 +10,7 @@ from logica.malla import (aristas_prerrequisitos, cadena_de_cursos, cruzar_libre
                           cursos_que_habilita, estado_cursos, lista_prerrequisitos,
                           posiciones_red, sumar_creditos)
 
-COLORES = {"aprobado": "#4E8F5A", "habilitado": "#2F6DB5", "bloqueado": "#9AA3B2"}
+COLORES = {"aprobado": "#4E8F5A", "habilitado": "#B23A52", "bloqueado": "#B0A2A5"}
 ETIQUETAS = {"aprobado": "Aprobado", "habilitado": "Puedes llevarlo", "bloqueado": "Bloqueado"}
 ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 
@@ -37,7 +37,7 @@ def dibujar_red(malla, estados, aprobados, resaltado=None):
 
     # Líneas: cada grupo se dibuja de una vez; None corta la línea entre un par y el siguiente
     grupos = {"resaltada": ([], [], "#C9A24D", 3.0), "aprobada": ([], [], "rgba(78,143,90,.55)", 1.6),
-              "normal": ([], [], "rgba(120,130,150,.30)", 1.0), "tenue": ([], [], "rgba(120,130,150,.08)", 1.0)}
+              "normal": ([], [], "rgba(150,120,125,.30)", 1.0), "tenue": ([], [], "rgba(150,120,125,.08)", 1.0)}
     for previo, curso in aristas_prerrequisitos(malla):
         if relacionados is None:
             clave = "aprobada" if previo in aprobados else "normal"
@@ -62,7 +62,7 @@ def dibujar_red(malla, estados, aprobados, resaltado=None):
             y=[posiciones[c][1] for c in cursos["codigo"]],
             mode="markers+text", name=ETIQUETAS[estado],
             text=[etiqueta_corta(n) for n in cursos["curso"]],
-            textposition="bottom center", textfont=dict(size=9, color="#1B2430"),
+            textposition="bottom center", textfont=dict(size=9, color="#2E1A1E"),
             marker=dict(
                 size=[16 + 2 * c for c in cursos["creditos"]], color=color,
                 symbol=["diamond" if e else "circle" for e in cursos["electivo"]],
@@ -76,7 +76,7 @@ def dibujar_red(malla, estados, aprobados, resaltado=None):
     # Franjas alternas para separar los semestres
     for semestre in range(1, 11):
         if semestre % 2 == 1:
-            figura.add_vrect(x0=semestre - .5, x1=semestre + .5, fillcolor="#F1F4F9", line_width=0, layer="below")
+            figura.add_vrect(x0=semestre - .5, x1=semestre + .5, fillcolor="#F8EFF0", line_width=0, layer="below")
     figura.update_layout(
         height=950, margin=dict(l=10, r=10, t=60, b=10), plot_bgcolor="white",
         legend=dict(orientation="h", y=1.07, x=0), dragmode=False,

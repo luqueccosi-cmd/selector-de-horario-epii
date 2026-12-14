@@ -6,11 +6,11 @@ import streamlit as st
 
 from logica.horarios import grilla_horario
 
-AZUL = "#17345F"
-AZUL_OSCURO = "#0F2748"
+GUINDA = "#650A1B"
+GUINDA_OSCURO = "#45050F"
 DORADO = "#C9A24D"
-TEXTO = "#1D2B45"
-PALETA = [AZUL, DORADO, "#4F7CAC", "#7A9E7E", "#A65E5E", "#8E7CC3", "#5FA8A8", "#9AA5B1"]
+TEXTO = "#2E1A1E"
+PALETA = [GUINDA, DORADO, "#B0485C", "#8C6A4F", "#D98C9A", "#7A4E6D", "#E3C478", "#B0A2A5"]
 SERIF = "Georgia, 'Times New Roman', serif"
 
 # Iconos de línea (24x24). Cada uno es el contenido de un <svg>.
@@ -49,23 +49,23 @@ CSS = f"""
 <style>
 /* ---------- Base ---------- */
 .block-container {{ padding-top: 4.5rem; max-width: 1180px; }}
-h1, h2, h3, [data-testid="stHeading"] * {{ font-family: {SERIF} !important; color: {AZUL}; }}
+h1, h2, h3, [data-testid="stHeading"] * {{ font-family: {SERIF} !important; color: {GUINDA}; }}
 h1 {{ font-weight: 700; }}
 
-[data-testid="stMetric"] {{ background: white; border: 1px solid #E9E5DA; border-radius: 14px;
-    padding: 14px 18px; box-shadow: 0 2px 10px rgba(23,52,95,.05); }}
-[data-testid="stMetricLabel"] {{ color: #6B7585; }}
+[data-testid="stMetric"] {{ background: white; border: 1px solid #EBE0E1; border-radius: 14px;
+    padding: 14px 18px; box-shadow: 0 2px 10px rgba(101,10,27,.05); }}
+[data-testid="stMetricLabel"] {{ color: #7D6E72; }}
 [data-testid="stVerticalBlockBorderWrapper"] {{ background: white; border-radius: 14px;
-    border-color: #E9E5DA; box-shadow: 0 2px 10px rgba(23,52,95,.05); }}
+    border-color: #EBE0E1; box-shadow: 0 2px 10px rgba(101,10,27,.05); }}
 
 /* ---------- Banner ---------- */
 .hero {{ position: relative; overflow: hidden; border-radius: 16px; padding: 34px 40px; min-height: 170px;
-    background: linear-gradient(100deg, {AZUL_OSCURO} 0%, #17407A 62%, #1F5596 100%);
-    box-shadow: 0 10px 26px rgba(15,39,72,.22); }}
-.hero .kicker {{ color: #C9D6EA; font-size: .7rem; letter-spacing: .22em; display: flex; align-items: center; gap: 12px; }}
+    background: linear-gradient(100deg, {GUINDA_OSCURO} 0%, #7A1426 62%, #99293F 100%);
+    box-shadow: 0 10px 26px rgba(69,5,15,.22); }}
+.hero .kicker {{ color: #EBCFD4; font-size: .7rem; letter-spacing: .22em; display: flex; align-items: center; gap: 12px; }}
 .hero .kicker i {{ display: inline-block; width: 38px; height: 2px; background: {DORADO}; }}
 .hero .titulo {{ font-family: {SERIF}; color: white; font-size: 2.1rem; line-height: 1.2; margin: .6rem 0 .5rem 0; max-width: 62%; }}
-.hero .sub {{ color: #D5DEEE; max-width: 55%; }}
+.hero .sub {{ color: #F1DCE0; max-width: 55%; }}
 .hero svg {{ position: absolute; right: 0; top: 0; height: 100%; width: 46%; }}
 
 /* ---------- Encabezado compacto de las páginas ---------- */
@@ -75,24 +75,24 @@ h1 {{ font-weight: 700; }}
 
 /* ---------- Tarjetas de números ---------- */
 .metricas {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: .2rem 0 1rem 0; }}
-.met {{ background: white; border: 1px solid #E9E5DA; border-radius: 14px; padding: 16px 18px;
-    display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 10px rgba(23,52,95,.05); }}
-.met .ico {{ width: 46px; height: 46px; border-radius: 12px; background: #EAF0F8; color: {AZUL};
+.met {{ background: white; border: 1px solid #EBE0E1; border-radius: 14px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 10px rgba(101,10,27,.05); }}
+.met .ico {{ width: 46px; height: 46px; border-radius: 12px; background: #F6E9EB; color: {GUINDA};
     display: flex; align-items: center; justify-content: center; flex: none; }}
-.met .t {{ font-size: .78rem; color: #5B6675; }}
-.met .v {{ font-family: {SERIF}; font-size: 1.75rem; font-weight: 700; color: {AZUL}; line-height: 1.15; }}
-.met .n {{ font-size: .75rem; color: #8A93A5; }}
+.met .t {{ font-size: .78rem; color: #6F6064; }}
+.met .v {{ font-family: {SERIF}; font-size: 1.75rem; font-weight: 700; color: {GUINDA}; line-height: 1.15; }}
+.met .n {{ font-size: .75rem; color: #98898D; }}
 
-/* ---------- Paneles con cabecera azul ---------- */
-.cab-panel {{ margin: -1rem -1rem .6rem -1rem; background: {AZUL}; color: white; padding: 12px 18px;
+/* ---------- Paneles con cabecera guinda ---------- */
+.cab-panel {{ margin: -1rem -1rem .6rem -1rem; background: {GUINDA}; color: white; padding: 12px 18px;
     border-radius: 13px 13px 0 0; display: flex; align-items: center; gap: 10px;
     font-family: {SERIF}; font-size: 1.02rem; font-weight: 700; }}
 .cab-panel svg {{ color: {DORADO}; }}
 
 /* ---------- Resultado destacado ---------- */
 .resultado {{ border-radius: 14px; padding: 22px 24px; text-align: center; border: 1px solid transparent; }}
-.resultado .etq {{ font-size: .8rem; color: #5B6675; }}
-.resultado .num {{ font-family: {SERIF}; font-size: 3.4rem; font-weight: 700; color: {AZUL}; line-height: 1.1; }}
+.resultado .etq {{ font-size: .8rem; color: #6F6064; }}
+.resultado .num {{ font-family: {SERIF}; font-size: 3.4rem; font-weight: 700; color: {GUINDA}; line-height: 1.1; }}
 .resultado .msg {{ font-size: .95rem; color: {TEXTO}; margin-top: .3rem; }}
 .resultado.ok {{ background: #EAF6EE; border-color: #CBE6D4; }}
 .resultado.alerta {{ background: #FFF6DE; border-color: #EFDDA9; }}
@@ -101,68 +101,68 @@ h1 {{ font-weight: 700; }}
 /* ---------- Controles ---------- */
 [data-baseweb="select"] > div, [data-baseweb="input"], [data-testid="stNumberInput"] input {{ border-radius: 10px; }}
 .stButton > button, .stDownloadButton > button {{ border-radius: 10px; font-weight: 600; }}
-.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {{ background: {AZUL}; border-color: {AZUL}; color: white; }}
+.stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {{ background: {GUINDA}; border-color: {GUINDA}; color: white; }}
 
 /* ---------- Fila de resumen ---------- */
 .resumen {{ display: flex; align-items: center; gap: 0; margin: 1.2rem 0 .4rem 0; }}
 .resumen .saludo {{ flex: 1.6; padding-right: 20px; }}
-.resumen .saludo .hola {{ font-family: {SERIF}; font-size: 1.6rem; font-weight: 700; color: {AZUL}; }}
-.resumen .saludo .nota {{ color: #5B6675; font-size: .92rem; }}
-.stat {{ flex: 1; display: flex; align-items: center; gap: 12px; padding: 0 22px; border-left: 1px solid #E3DED1; }}
+.resumen .saludo .hola {{ font-family: {SERIF}; font-size: 1.6rem; font-weight: 700; color: {GUINDA}; }}
+.resumen .saludo .nota {{ color: #6F6064; font-size: .92rem; }}
+.stat {{ flex: 1; display: flex; align-items: center; gap: 12px; padding: 0 22px; border-left: 1px solid #E6DADB; }}
 .stat .ico {{ color: {DORADO}; }}
-.stat .t {{ font-size: .75rem; color: #5B6675; }}
-.stat .v {{ font-size: 1.3rem; font-weight: 700; color: {AZUL}; }}
-.stat .v small {{ font-size: .9rem; font-weight: 500; color: #5B6675; }}
-.barra {{ height: 7px; border-radius: 99px; background: #E4E7EC; overflow: hidden; margin-top: 4px; min-width: 130px; }}
-.barra div {{ height: 100%; background: {AZUL}; border-radius: 99px; }}
+.stat .t {{ font-size: .75rem; color: #6F6064; }}
+.stat .v {{ font-size: 1.3rem; font-weight: 700; color: {GUINDA}; }}
+.stat .v small {{ font-size: .9rem; font-weight: 500; color: #6F6064; }}
+.barra {{ height: 7px; border-radius: 99px; background: #EEE3E4; overflow: hidden; margin-top: 4px; min-width: 130px; }}
+.barra div {{ height: 100%; background: {GUINDA}; border-radius: 99px; }}
 .semestre {{ flex: .8; margin-left: 22px; background: #FBF3E0; border: 1px solid #EBDDB8; border-radius: 12px;
     padding: 8px 14px; text-align: center; }}
 .semestre .t {{ font-size: .72rem; color: #6B5A2A; }}
-.semestre b {{ font-family: {SERIF}; font-size: 1.1rem; color: {AZUL}; }}
+.semestre b {{ font-family: {SERIF}; font-size: 1.1rem; color: {GUINDA}; }}
 
 /* ---------- Tarjetas de herramientas (clicables) ---------- */
-.seccion {{ font-family: {SERIF}; font-size: 1.5rem; font-weight: 700; color: {AZUL}; margin: 1.2rem 0 .8rem 0; }}
-[class*="st-key-herr_"] {{ position: relative; background: white; border: 1px solid #E9E5DA; border-radius: 14px;
-    box-shadow: 0 2px 10px rgba(23,52,95,.05); transition: box-shadow .15s, transform .15s; }}
-[class*="st-key-herr_"]:hover {{ box-shadow: 0 8px 20px rgba(23,52,95,.13); transform: translateY(-2px); }}
+.seccion {{ font-family: {SERIF}; font-size: 1.5rem; font-weight: 700; color: {GUINDA}; margin: 1.2rem 0 .8rem 0; }}
+[class*="st-key-herr_"] {{ position: relative; background: white; border: 1px solid #EBE0E1; border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(101,10,27,.05); transition: box-shadow .15s, transform .15s; }}
+[class*="st-key-herr_"]:hover {{ box-shadow: 0 8px 20px rgba(101,10,27,.13); transform: translateY(-2px); }}
 [class*="st-key-herr_"] div {{ position: static !important; }}  /* así el enlace se estira sobre la tarjeta */
 [class*="st-key-herr_"] a {{ position: absolute; inset: 0; opacity: 0; z-index: 5; }}
 .herr {{ display: flex; align-items: center; gap: 14px; padding: 16px 18px; }}
-.herr .caja {{ width: 46px; height: 46px; border-radius: 12px; background: #EAF0F8; color: {AZUL};
+.herr .caja {{ width: 46px; height: 46px; border-radius: 12px; background: #F6E9EB; color: {GUINDA};
     display: flex; align-items: center; justify-content: center; flex: none; }}
-.herr .nombre {{ font-family: {SERIF}; font-size: 1.1rem; font-weight: 700; color: {AZUL}; }}
-.herr .desc {{ font-size: .8rem; color: #5B6675; }}
+.herr .nombre {{ font-family: {SERIF}; font-size: 1.1rem; font-weight: 700; color: {GUINDA}; }}
+.herr .desc {{ font-size: .8rem; color: #6F6064; }}
 .herr .flecha {{ margin-left: auto; color: {DORADO}; font-size: 1.4rem; }}
 
 /* ---------- Tarjetas inferiores ---------- */
-.panel {{ background: white; border: 1px solid #E9E5DA; border-radius: 14px; overflow: hidden;
-    box-shadow: 0 2px 10px rgba(23,52,95,.05); height: 100%; }}
-.panel .cab {{ background: {AZUL}; color: white; padding: 13px 18px; display: flex; align-items: center; gap: 10px;
+.panel {{ background: white; border: 1px solid #EBE0E1; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(101,10,27,.05); height: 100%; }}
+.panel .cab {{ background: {GUINDA}; color: white; padding: 13px 18px; display: flex; align-items: center; gap: 10px;
     font-family: {SERIF}; font-size: 1.05rem; font-weight: 700; }}
 .panel .cab svg {{ color: {DORADO}; }}
-.panel.clara .cab {{ background: white; color: {AZUL}; border-bottom: 2px solid #EBDDB8; }}
+.panel.clara .cab {{ background: white; color: {GUINDA}; border-bottom: 2px solid #EBDDB8; }}
 .panel .cuerpo {{ padding: 6px 18px 14px 18px; }}
-.clase {{ display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EFEBE0; }}
+.clase {{ display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F0E7E8; }}
 .clase:last-child {{ border-bottom: 0; }}
-.clase .dia {{ background: #F4F1E8; border-radius: 10px; width: 46px; padding: 4px 0; text-align: center; flex: none; }}
-.clase .dia small {{ display: block; font-size: .65rem; color: #6B7585; }}
-.clase .dia b {{ font-size: 1.05rem; color: {AZUL}; }}
+.clase .dia {{ background: #F6EFEF; border-radius: 10px; width: 46px; padding: 4px 0; text-align: center; flex: none; }}
+.clase .dia small {{ display: block; font-size: .65rem; color: #7D6E72; }}
+.clase .dia b {{ font-size: 1.05rem; color: {GUINDA}; }}
 .clase .tit {{ font-weight: 600; font-size: .9rem; color: {TEXTO}; }}
-.clase .det {{ font-size: .78rem; color: #6B7585; }}
+.clase .det {{ font-size: .78rem; color: #7D6E72; }}
 .pildora {{ margin-left: auto; background: #FBF3E0; color: #7A6320; border-radius: 99px; padding: 2px 12px;
     font-size: .72rem; font-weight: 600; white-space: nowrap; }}
-.vacio {{ color: #6B7585; font-size: .9rem; padding: 14px 0; }}
+.vacio {{ color: #7D6E72; font-size: .9rem; padding: 14px 0; }}
 .avance {{ display: flex; align-items: center; gap: 22px; padding: 18px; }}
 .dona {{ position: relative; width: 140px; height: 140px; border-radius: 50%; flex: none;
-    background: conic-gradient({AZUL} calc(var(--p) * 1%), #E4E7EC 0); }}
+    background: conic-gradient({GUINDA} calc(var(--p) * 1%), #EEE3E4 0); }}
 .dona div {{ position: absolute; inset: 15px; background: white; border-radius: 50%; display: flex;
     flex-direction: column; align-items: center; justify-content: center; }}
-.dona b {{ font-family: {SERIF}; font-size: 1.7rem; color: {AZUL}; }}
-.dona span {{ font-size: .7rem; color: #6B7585; }}
-.datos {{ flex: 1; border-left: 1px solid #E3DED1; padding-left: 18px; }}
+.dona b {{ font-family: {SERIF}; font-size: 1.7rem; color: {GUINDA}; }}
+.dona span {{ font-size: .7rem; color: #7D6E72; }}
+.datos {{ flex: 1; border-left: 1px solid #E6DADB; padding-left: 18px; }}
 .datos .f {{ display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: .88rem; color: {TEXTO}; }}
 .datos .f svg {{ color: {DORADO}; }}
-.datos .f b {{ margin-left: auto; color: {AZUL}; }}
+.datos .f b {{ margin-left: auto; color: {GUINDA}; }}
 .st-key-proximas {{ position: relative; }}
 .st-key-proximas div {{ position: static !important; }}
 .st-key-proximas a {{ position: absolute; top: 12px; right: 18px; width: auto !important; z-index: 5; color: {DORADO} !important; font-size: .85rem; }}
@@ -171,19 +171,19 @@ h1 {{ font-weight: 700; }}
 /* ---------- Menú lateral claro ---------- */
 [data-testid="stSidebarHeader"] {{ height: auto; padding: 1.2rem 1rem .4rem 1rem; }}
 [data-testid="stSidebarHeader"] img, img[data-testid="stLogo"] {{ height: 3.4rem !important; max-width: none !important; }}
-[data-testid="stSidebar"] {{ background: #FCFBF8; border-right: 1px solid #ECE8DE; }}
+[data-testid="stSidebar"] {{ background: #FDFBFB; border-right: 1px solid #F0E7E8; }}
 [data-testid="stSidebar"] * {{ color: {TEXTO}; }}
 [data-testid="stSidebarNav"] span[data-testid="stNavSectionHeader"], [data-testid="stSidebarNav"] header {{
-    color: #8A93A5 !important; text-transform: uppercase; font-size: .68rem; letter-spacing: .1em; margin-top: .9rem; }}
+    color: #98898D !important; text-transform: uppercase; font-size: .68rem; letter-spacing: .1em; margin-top: .9rem; }}
 [data-testid="stSidebarNav"] a {{ border-radius: 12px; padding: .55rem .8rem; margin: 2px 0; transition: background .15s; }}
-[data-testid="stSidebarNav"] a:hover {{ background: #F1EEE6; }}
-[data-testid="stSidebarNav"] a[aria-current="page"] {{ background: {AZUL}; box-shadow: 0 4px 10px rgba(23,52,95,.25); }}
+[data-testid="stSidebarNav"] a:hover {{ background: #F3EBEC; }}
+[data-testid="stSidebarNav"] a[aria-current="page"] {{ background: {GUINDA}; box-shadow: 0 4px 10px rgba(101,10,27,.25); }}
 [data-testid="stSidebarNav"] a[aria-current="page"] * {{ color: white !important; font-weight: 600; }}
-.tarjeta-datos {{ background: white; border: 1px solid #E9E5DA; border-radius: 14px; padding: 12px 14px;
+.tarjeta-datos {{ background: white; border: 1px solid #EBE0E1; border-radius: 14px; padding: 12px 14px;
     margin-top: 1rem; font-size: .85rem; line-height: 1.8; }}
-.tarjeta-datos b {{ display: block; color: {AZUL}; margin-bottom: .1rem; }}
+.tarjeta-datos b {{ display: block; color: {GUINDA}; margin-bottom: .1rem; }}
 .tarjeta-datos .si {{ color: #3E8E5A; }}
-.tarjeta-datos .no {{ color: #A0A8B5; }}
+.tarjeta-datos .no {{ color: #B0A2A5; }}
 .pie-sidebar {{ position: fixed; bottom: 0; left: 0; width: 244px; text-align: center; padding-bottom: 14px;
     pointer-events: none; }}
 .pie-sidebar span {{ font-family: {SERIF}; letter-spacing: .3em; font-size: .8rem; color: #B49A5B; }}
@@ -225,7 +225,7 @@ DIBUJO_PIE = (
 
 
 def hero(kicker, titulo, subtitulo, chico=False):
-    """Devuelve el HTML del banner azul de la parte superior (chico=True: versión compacta)."""
+    """Devuelve el HTML del banner guinda de la parte superior (chico=True: versión compacta)."""
     return (f"<div class='hero{' chico' if chico else ''}'>{DIBUJO_BANNER}<div class='kicker'>{escape(kicker)}<i></i></div>"
             f"<div class='titulo'>{escape(titulo)}</div><div class='sub'>{escape(subtitulo)}</div></div>")
 
@@ -246,7 +246,7 @@ def metricas(tarjetas):
 
 @contextmanager
 def panel(titulo, ico="barras"):
-    """Tarjeta blanca con cabecera azul. Uso: `with panel("Título", "libro"):` y dentro, los elementos."""
+    """Tarjeta blanca con cabecera guinda. Uso: `with panel("Título", "libro"):` y dentro, los elementos."""
     with st.container(border=True):
         st.markdown(f"<div class='cab-panel'>{icono(ico, 20)}{escape(titulo)}</div>", unsafe_allow_html=True)
         yield
@@ -298,7 +298,7 @@ def aplicar_estilo():
             unsafe_allow_html=True)
 
 
-SUAVES = ["#DCE6F2", "#F6E9C8", "#DDEBDD", "#F1DADA", "#E6E0F3", "#D8EEEE"]  # un color suave por curso
+SUAVES = ["#F3DDE1", "#F8EBC6", "#FBE3D6", "#EBDDEB", "#EFE6DA", "#E4E4E9"]  # un color suave por curso
 
 
 def mostrar_horario(horario, con_aula=True):

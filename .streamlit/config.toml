@@ -1,7 +1,12 @@
 [theme]
 base = "light"
-primaryColor = "#17345F"
-backgroundColor = "#FAF9F6"
-secondaryBackgroundColor = "#F1EEE6"
-textColor = "#1D2B45"
+primaryColor = "#650A1B"
+backgroundColor = "#FBF8F8"
+secondaryBackgroundColor = "#F3EBEC"
+textColor = "#2E1A1E"
 font = "sans serif"
+# los avisos informativos y enlaces, que Streamlit pinta de azul, en tonos guinda
+blueColor = "#99293F"
+blueBackgroundColor = "#F6E9EB"
+blueTextColor = "#650A1B"
+linkColor = "#99293F"

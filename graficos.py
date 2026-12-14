@@ -6,13 +6,13 @@ Cada función recibe datos y devuelve una figura; la pantalla la muestra con st.
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from estilo import AZUL, DORADO, PALETA, TEXTO
+from estilo import GUINDA, DORADO, PALETA, TEXTO
 
 
 def preparar_estilo():
     """Colores y tipografía comunes a todas las figuras (se llama una vez desde app.py)."""
     plt.rcParams.update({
-        "font.size": 9, "text.color": TEXTO, "axes.labelcolor": TEXTO, "axes.edgecolor": "#CFC9BA",
+        "font.size": 9, "text.color": TEXTO, "axes.labelcolor": TEXTO, "axes.edgecolor": "#D6C9CB",
         "xtick.color": TEXTO, "ytick.color": TEXTO, "axes.spines.top": False, "axes.spines.right": False,
         "axes.prop_cycle": plt.cycler(color=PALETA), "figure.facecolor": "white", "axes.facecolor": "white"})
 
@@ -20,7 +20,7 @@ def preparar_estilo():
 def grafico_notas(libreta, nota_minima):
     """Barras horizontales: una barra por curso, con una línea en la nota aprobatoria."""
     figura, ejes = plt.subplots(figsize=(9, max(2.6, 0.55 * len(libreta))))
-    barras = ejes.barh(libreta["curso"], libreta["nota"], color=AZUL)
+    barras = ejes.barh(libreta["curso"], libreta["nota"], color=GUINDA)
     ejes.bar_label(barras, padding=3, fontsize=8)
     ejes.axvline(nota_minima, color=DORADO, linestyle=":", linewidth=2)
     ejes.text(nota_minima, -0.75, " Aprobatoria", color=DORADO, fontsize=8, va="bottom")
@@ -35,7 +35,7 @@ def grafico_periodos(periodos):
     """Barras verticales con el promedio de cada periodo. `periodos` es una lista de diccionarios."""
     nombres = [p["periodo"] for p in periodos]
     figura, ejes = plt.subplots(figsize=(7, 3.2))
-    barras = ejes.bar(nombres, [p["promedio"] for p in periodos], color=AZUL, width=0.5)
+    barras = ejes.bar(nombres, [p["promedio"] for p in periodos], color=GUINDA, width=0.5)
     ejes.bar_label(barras, padding=3, fontsize=8)
     ejes.set_ylim(0, 20)
     ejes.grid(axis="y", alpha=0.25)

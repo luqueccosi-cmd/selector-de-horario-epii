@@ -1,4 +1,5 @@
 """Pantalla de ingreso y guardado automático del avance (parte visual de logica/nube.py)."""
+import base64
 from pathlib import Path
 
 import streamlit as st
@@ -9,23 +10,30 @@ from logica.lector_plan import leer_plan
 from logica.progreso import crear_progreso, leer_progreso
 
 RUTA_PLANES = Path("datos/planes_funcionamiento")
+FONDO = Path("assets/fondo_unsa.jpg")
 
 CSS_BIENVENIDA = """
 <style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none; }
-.block-container { padding-top: 3rem !important; }
-.st-key-tarjeta_login { background: white; border: 1px solid #E9E5DA; border-radius: 18px; overflow: hidden;
-  box-shadow: 0 14px 34px rgba(23,52,95,.14); gap: 0; }
+.block-container { min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+  padding-top: 2rem !important; padding-bottom: 2rem !important; }
+.block-container > div { flex: 0 0 auto !important; height: auto !important; }
+[data-testid="stElementContainer"]:has(style) { display: none; }
+[data-testid="stHeader"] { background: transparent; }
+.st-key-tarjeta_login p.aviso_login { text-align: center; color: #7D6E72; font-size: .8rem; line-height: 1.5;
+  padding: 0 2rem 1.4rem; margin: 0; }
+.st-key-tarjeta_login { background: white; border: 1px solid #EBE0E1; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 14px 34px rgba(101,10,27,.14); gap: 0; }
 .st-key-tarjeta_login [data-testid="stForm"] { border: none; padding: 0; }
 .st-key-tarjeta_login [data-testid="stTabs"] { padding: 1rem 2rem 1.8rem; }
 .bienvenida { position: relative; overflow: hidden; padding: 2rem 2rem 1.7rem;
-  background: linear-gradient(135deg, #0F2748, #17345F); }
+  background: linear-gradient(135deg, #45050F, #650A1B); }
 .bienvenida > svg { position: absolute; right: 0; top: 0; height: 100%; width: 70%; }
 .bienvenida .marca { display: flex; align-items: center; gap: .6rem; position: relative; color: white; font-weight: 600; }
 .bienvenida .marca span { background: #C9A24D; border-radius: 10px; padding: .4rem; display: flex; }
 .bienvenida h1 { position: relative; font-family: Georgia, serif !important; color: white !important;
   font-size: 1.7rem !important; line-height: 1.2; margin: 1.1rem 0 .3rem !important; padding: 0 !important; }
-.bienvenida p { position: relative; color: #D5DCE8 !important; margin: 0; font-size: .95rem; }
+.bienvenida p { position: relative; color: #F1DCE0 !important; margin: 0; font-size: .95rem; }
 </style>
 """
 
@@ -90,14 +98,21 @@ def entrar(sesion):
     st.rerun()
 
 
+def css_fondo():
+    """Pone la imagen de la UNSA detrás de la pantalla de ingreso."""
+    imagen = base64.b64encode(FONDO.read_bytes()).decode()
+    return (f"<style>[data-testid='stApp'] {{ background: #EBE0E1 url(data:image/jpeg;base64,{imagen}) "
+            "center / cover no-repeat fixed; }</style>")
+
+
 def mostrar_ingreso():
     """Dibuja la pantalla para ingresar o crear una cuenta."""
-    st.markdown(CSS_BIENVENIDA, unsafe_allow_html=True)
+    st.markdown(CSS_BIENVENIDA + css_fondo(), unsafe_allow_html=True)
     _, centro, _ = st.columns([1, 1.5, 1])
     with centro, st.container(key="tarjeta_login"):
         st.markdown(
             f"<div class='bienvenida'>{DIBUJO_BANNER}"
-            f"<div class='marca'><span>{icono('barras', 22, '#0F2748')}</span>EPII · UNSA</div>"
+            f"<div class='marca'><span>{icono('barras', 22, '#45050F')}</span>EPII · UNSA</div>"
             "<h1>Tu vida académica</h1>"
             "<p>Libreta, malla, horarios y aulas en un solo lugar.</p></div>",
             unsafe_allow_html=True)
@@ -127,6 +142,7 @@ def mostrar_ingreso():
                             entrar(nube.crear_cuenta(proyecto(), nombre, correo, clave))
                     except ValueError as error:
                         st.error(str(error))
+        st.markdown("<p class='aviso_login'>Proyecto estudiantil</p>", unsafe_allow_html=True)
 
 
 def guardar_si_cambio():
