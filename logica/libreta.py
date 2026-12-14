@@ -10,9 +10,12 @@ def cursos_aprobados(libreta):
 
 
 def semestre_que_toca(libreta):
-    """Devuelve el semestre (1 a 10) que sigue al último que aparece en la libreta."""
+    """Devuelve el semestre (1 a 10) que sigue al último en el que aprobaste algún curso."""
+    aprobados = cursos_aprobados(libreta)
+    if aprobados.empty:
+        return 1
     # la libreta da año y semestre del año: año 2, semestre 1 es el semestre 3
-    ultimo = ((libreta["anio"] - 1) * 2 + libreta["semestre"]).max()
+    ultimo = ((aprobados["anio"] - 1) * 2 + aprobados["semestre"]).max()
     return min(10, int(ultimo) + 1)
 
 
