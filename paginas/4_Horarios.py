@@ -118,9 +118,9 @@ if resultado:
         st.dataframe(tabla[["curso", "grupo", "docente", "dia", "inicio", "fin", "aula"]], hide_index=True)
 
         izquierda, derecha = st.columns(2)
-        if izquierda.button("Usar este horario (para el Inicio y Horas libres)", icon=":material/check:"):
+        if izquierda.button("Guardar como mi horario del semestre", icon=":material/check:"):
             st.session_state["mi_horario"] = horario
-            st.success("Horario guardado.")
+            st.success("Guardado. Reemplaza al anterior y ya se usa en el Inicio, en Horas libres y en tu grupo.")
         # C.U.I., nombre y DNI salen de la libreta que se subió (si no hay, la cabecera va vacía)
         datos = st.session_state.get("datos_estudiante", {})
         derecha.download_button(

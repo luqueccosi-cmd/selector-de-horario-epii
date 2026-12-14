@@ -22,7 +22,7 @@ def franjas_ocupadas(clases):
     """Recibe clases (dia, inicio, fin) en minutos y devuelve el conjunto de franjas ocupadas."""
     ocupadas = set()
     for dia, inicio, fin in clases:
-        for minuto in range(inicio, fin, PASO):
+        for minuto in range(max(inicio, 0), min(fin, 24 * 60), PASO):  # nunca más de un día
             ocupadas.add((dia, minuto))
     return ocupadas
 
@@ -44,8 +44,8 @@ def ocupadas_desde_excel(archivo):
     return franjas_ocupadas(clases)
 
 
-def clases_desde_pdf(archivo):
-    """Lee el PDF 'Horario Personalizado' de la matrícula y devuelve [(dia, inicio, fin)] en minutos.
+def celdas_desde_pdf(archivo):
+    """Lee el PDF 'Horario Personalizado' de la matrícula y devuelve [(dia, inicio, fin, texto de la celda)].
 
     Cada clase es una celda de la tabla: su altura dice cuántas franjas ocupa.
     No lee el nombre, el C.U.I. ni el DNI.
@@ -80,8 +80,25 @@ def clases_desde_pdf(archivo):
         # las franjas de la tabla que caen dentro de esta celda
         dentro = [f for f in franjas if f[0] >= celda[1] - 2 and f[1] <= celda[3] + 2]
         if dentro:
-            clases.append((dia, min(f[2] for f in dentro), max(f[3] for f in dentro)))
+            clases.append((dia, min(f[2] for f in dentro), max(f[3] for f in dentro), texto))
     return clases
+
+
+def clases_desde_pdf(archivo):
+    """Solo las horas de cada clase del PDF: [(dia, inicio, fin)] en minutos."""
+    return [(dia, inicio, fin) for dia, inicio, fin, _ in celdas_desde_pdf(archivo)]
+
+
+def horario_desde_pdf(archivo):
+    """Convierte el PDF de la matrícula en un horario como los del módulo 4 (cursos con sus bloques)."""
+    grupos = {}
+    for dia, inicio, fin, texto in celdas_desde_pdf(archivo):
+        texto = " ".join(texto.split())  # la celda trae el nombre partido en varias líneas
+        partes = re.fullmatch(r"(.*?)\s*\((.*)\)\s*Grupo\s+(\w+)", texto)
+        curso, aula, letra = partes.groups() if partes else (texto, "SIN AULA", "")
+        grupo = grupos.setdefault((curso, letra), {"curso": curso, "grupo": letra, "docente": "", "bloques": []})
+        grupo["bloques"].append((dia, inicio, fin, aula))
+    return list(grupos.values())
 
 
 def ocupadas_desde_pdf(archivo):

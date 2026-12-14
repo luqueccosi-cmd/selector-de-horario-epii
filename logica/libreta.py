@@ -1,5 +1,6 @@
 """Módulo 1: cálculos sobre la libreta de notas."""
 import numpy as np
+import pandas as pd
 
 from logica.utilidades import NOTA_APROBATORIA
 
@@ -38,3 +39,29 @@ def promedio_por_periodo(libreta):
     filas = [{"periodo": periodo, "promedio": round(calcular_promedio_ponderado(grupo), 2)}
              for periodo, grupo in libreta.groupby("periodo")]
     return filas
+
+
+def unir_libretas(guardada, nueva):
+    """Junta lo ya guardado con una libreta nueva, para no perder semestres anteriores.
+
+    Si un periodo viene en la libreta nueva, manda la nueva (así se corrigen notas).
+    """
+    if guardada is None:
+        return nueva
+    antiguas = guardada[~guardada["periodo"].isin(nueva["periodo"])]
+    if antiguas.empty:
+        return nueva
+    return pd.concat([antiguas, nueva]).sort_values("periodo", kind="stable").reset_index(drop=True)
+
+
+def resumen_por_periodo(libreta):
+    """Recorrido semestre por semestre: cursos, créditos aprobados y promedios de cada periodo."""
+    filas = []
+    for periodo in sorted(libreta["periodo"].unique()):
+        grupo = libreta[libreta["periodo"] == periodo]
+        hasta_aqui = libreta[libreta["periodo"] <= periodo]  # para el promedio acumulado
+        filas.append({"periodo": periodo, "cursos": len(grupo), "aprobados": len(cursos_aprobados(grupo)),
+                      "créditos aprobados": creditos_aprobados(grupo),
+                      "promedio": round(float(calcular_promedio_ponderado(grupo)), 2),
+                      "promedio acumulado": round(float(calcular_promedio_ponderado(hasta_aqui)), 2)})
+    return pd.DataFrame(filas)

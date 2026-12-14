@@ -58,16 +58,16 @@ st.markdown(
 # ---------- Herramientas (cada tarjeta entera es un enlace) ----------
 st.markdown("<div class='seccion'>Tus herramientas académicas</div>", unsafe_allow_html=True)
 HERRAMIENTAS = [
-    ("pages/1_Mi_libreta.py", "Mi libreta", "Promedio, créditos y notas de tus cursos.", "libro"),
-    ("pages/2_Malla.py", "Malla", "Consulta el plan de estudios y tus avances.", "capas"),
-    ("pages/3_Que_nota_necesito.py", "¿Qué nota necesito?", "Calcula la nota que te falta para aprobar.", "meta"),
-    ("pages/4_Horarios.py", "Horarios", "Combinaciones de cursos sin cruces.", "calendario"),
-    ("pages/5_Horas_libres_grupo.py", "Horas libres", "Cuándo reunirte con tu grupo.", "grupo"),
-    ("pages/6_Aulas_libres.py", "Aulas libres", "Dónde estudiar ahora.", "puerta"),
+    ("paginas/1_Mi_libreta.py", "Mi libreta", "Promedio, créditos y notas de tus cursos.", "libro"),
+    ("paginas/2_Malla.py", "Malla", "Consulta el plan de estudios y tus avances.", "capas"),
+    ("paginas/3_Que_nota_necesito.py", "¿Qué nota necesito?", "Calcula la nota que te falta para aprobar.", "meta"),
+    ("paginas/4_Horarios.py", "Horarios", "Combinaciones de cursos sin cruces.", "calendario"),
+    ("paginas/5_Horas_libres_grupo.py", "Horas libres", "Cuándo reunirte con tu grupo.", "grupo"),
+    ("paginas/6_Aulas_libres.py", "Aulas libres", "Dónde estudiar ahora.", "puerta"),
 ]
 for fila in range(0, 6, 3):
     for columna, (ruta, titulo, descripcion, ico) in zip(st.columns(3), HERRAMIENTAS[fila:fila + 3]):
-        with columna.container(key=f"herr_{ruta[6]}"):
+        with columna.container(key=f"herr_{titulo}"):
             st.markdown(f"<div class='herr'><div class='caja'>{icono(ico, 24)}</div><div>"
                         f"<div class='nombre'>{titulo}</div><div class='desc'>{descripcion}</div></div>"
                         "<div class='flecha'>›</div></div>", unsafe_allow_html=True)
@@ -98,10 +98,10 @@ with izquierda.container(key="proximas"):
                   "<span class='pildora'>Clase</span></div>")
     if not filas:
         filas = ("<div class='vacio'>Aún no elegiste un horario. Genera uno en «Horarios» y pulsa "
-                 "«Usar este horario» para ver aquí tus próximas clases.</div>")
+                 "«Guardar como mi horario del semestre» para ver aquí tus próximas clases.</div>")
     st.markdown(f"<div class='panel'><div class='cab'>{icono('calendario', 22)}Próximas clases</div>"
                 f"<div class='cuerpo'>{filas}</div></div>", unsafe_allow_html=True)
-    st.page_link("pages/4_Horarios.py", label="Ver horarios →")
+    st.page_link("paginas/4_Horarios.py", label="Ver horarios →")
 
 with derecha:
     st.markdown(

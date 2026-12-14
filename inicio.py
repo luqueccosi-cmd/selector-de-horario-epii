@@ -1,12 +1,14 @@
-"""Cargar datos: libreta, malla, plan de funcionamiento y guardado del progreso."""
+"""Cargar datos: libreta, malla, plan de funcionamiento y horario del semestre."""
 from pathlib import Path
 
 import streamlit as st
 
-from estilo import encabezado, metricas, panel
+from cuenta import borrar_mis_datos
+from estilo import encabezado, metricas, mostrar_horario, panel
+from logica.horas_libres import horario_desde_pdf
 from logica.lector_libreta import leer_datos_estudiante, leer_libreta
 from logica.lector_plan import leer_malla, leer_plan
-from logica.progreso import crear_progreso, leer_progreso
+from logica.libreta import unir_libretas
 from logica.utilidades import detectar_malla
 
 RUTA_PLANES = Path("datos/planes_funcionamiento")
@@ -24,57 +26,34 @@ def plan_desde_ruta(ruta, version):
 
 
 encabezado("PRIMEROS PASOS", "Cargar datos",
-           "Sube tu libreta, elige tu malla y el plan del semestre. Después puedes guardar tu progreso.")
-
-# --- Retomar un progreso guardado ---
-with panel("Retomar mi progreso guardado", "subir"):
-    archivo = st.file_uploader("Archivo de progreso (.json)", type="json", key="w_progreso")
-    if archivo and estado.get("progreso_aplicado") != (archivo.name, archivo.size):
-        try:
-            progreso = leer_progreso(archivo.getvalue().decode("utf-8"))
-            estado["nombre"], estado["w_nombre"] = progreso["nombre"], progreso["nombre"]
-            estado["malla_anio"], estado["w_malla"] = progreso["malla_anio"], progreso["malla_anio"]
-            for anio, codigos in progreso["simulados"].items():
-                estado[f"simulados_{anio}"] = codigos
-                estado[f"w_sim_{anio}"] = codigos
-            if progreso["libreta"] is not None:
-                estado["libreta"] = progreso["libreta"]
-                estado.pop("datos_estudiante", None)  # el progreso no guarda DNI ni C.U.I.
-            if progreso["mi_horario"] is not None:
-                estado["mi_horario"] = progreso["mi_horario"]
-            if progreso["plan_archivo"] and (RUTA_PLANES / progreso["plan_archivo"]).exists():
-                estado["plan_archivo"] = progreso["plan_archivo"]
-                estado["w_plan"] = RUTA_PLANES / progreso["plan_archivo"]
-            estado["progreso_aplicado"] = (archivo.name, archivo.size)
-            st.success("Progreso cargado.")
-        except Exception as error:
-            st.error(f"No se pudo cargar el progreso: {error}")
-
-# st.text_input con key: el valor guardado vuelve a mostrarse al regresar a la página
-with panel("Tu nombre", "grupo"):
-    nombre = st.text_input("Para el saludo del Inicio (opcional)", value=estado.get("nombre", ""), key="w_nombre")
-    estado["nombre"] = nombre.strip()
+           "Sube tu libreta, elige tu malla y el plan del semestre. Tu avance se guarda solo en tu cuenta.")
 
 # --- 1. Libreta ---
 with panel("1. Tu libreta de notas", "libro"):
-    st.caption("Se procesa solo en memoria y no se guarda. Tu C.U.I., nombre y DNI salen de la libreta "
-               "para la cabecera del horario que descargues.")
-    pdf = st.file_uploader("Sube tu libreta (PDF)", type="pdf", key="w_libreta")
+    st.caption("El PDF no se guarda; tus notas sí, en tu cuenta. Tu C.U.I., nombre y DNI salen de la libreta "
+               "para la cabecera del horario que descargues y no se guardan.")
+    st.caption("Cada semestre sube tu libreta más reciente: los semestres que ya estaban guardados no se pierden. "
+               "Tu recorrido está en «Mi libreta».")
+    pdf = st.file_uploader("Sube tu libreta (PDF)", type="pdf", key=f"w_libreta_{estado.get('libreta_version', 0)}")
     if pdf and estado.get("libreta_marca") != (pdf.name, pdf.size):
         try:
-            estado["libreta"] = leer_libreta(pdf)
+            estado["libreta"] = unir_libretas(estado.get("libreta"), leer_libreta(pdf))
             estado["datos_estudiante"] = leer_datos_estudiante(pdf)
             estado["libreta_marca"] = (pdf.name, pdf.size)
             # una libreta nueva decide la malla; luego la persona puede corregirla
             estado["malla_anio"] = estado["w_malla"] = detectar_malla(estado["libreta"]["codigo"].iloc[0]) or 2025
-        except Exception as error:
-            estado.pop("libreta", None)
-            estado.pop("datos_estudiante", None)
+        except Exception as error:  # un PDF equivocado no borra lo que ya estaba
             st.error(f"No se pudo leer la libreta: {error}")
     libreta = estado.get("libreta")
     if libreta is not None:
-        st.success(f"{len(libreta)} cursos leídos.")
+        st.success(f"{len(libreta)} cursos guardados, de {libreta['periodo'].nunique()} semestre(s).")
         st.dataframe(libreta, hide_index=True)
+        if st.button("Borrar mis notas guardadas", icon=":material/delete:",
+                     help="Úsalo si subiste una libreta que no era la tuya."):
+            for clave in ("libreta", "libreta_marca", "datos_estudiante"):
+                estado.pop(clave, None)
+            estado["libreta_version"] = estado.get("libreta_version", 0) + 1
+            st.rerun()
 
 # --- 2. Malla ---
 with panel("2. Tu malla", "capas"):
@@ -101,15 +80,39 @@ with panel("3. Plan de funcionamiento", "calendario"):
         estado.pop("plan", None)
         st.error(f"No se pudo leer el plan de funcionamiento: {error}")
 
-# --- 4. Guardar ---
-with panel("4. Guardar mi progreso", "bajar"):
-    st.caption("Se descarga un archivo a tu computadora (notas, malla y horario elegido). "
-               "No se envía a ningún servidor. Guárdalo y cárgalo la próxima vez.")
-    contenido = crear_progreso(
-        estado.get("nombre", ""), estado["malla_anio"], estado.get("libreta"), estado.get("plan_archivo"),
-        estado.get("mi_horario"), {a: estado.get(f"simulados_{a}", []) for a in (2017, 2025)})
-    st.download_button("Guardar mi progreso", contenido, "mi_progreso_epii.json", "application/json",
-                       type="primary", icon=":material/download:")
+# --- 4. Horario del semestre ---
+with panel("4. Mi horario de este semestre", "calendario"):
+    st.caption("Guárdalo una vez y se usa en el Inicio, en «Horas libres» y en tu grupo. Sube el PDF de tu "
+               "matrícula, o ármalo en «Horarios» y pulsa «Guardar como mi horario del semestre». "
+               "¿Te equivocaste? Elige otro: el nuevo reemplaza al anterior.")
+    # la llave cambia al quitar el horario, para vaciar el cargador y poder subir el mismo PDF
+    matricula = st.file_uploader("Horario de la matrícula (PDF)", type="pdf",
+                                 key=f"w_matricula_{estado.get('matricula_version', 0)}")
+    if matricula is None:
+        estado.pop("matricula_marca", None)  # permite volver a elegir el mismo PDF
+    elif estado.get("matricula_marca") != (matricula.name, matricula.size):
+        try:
+            estado["mi_horario"] = horario_desde_pdf(matricula)
+            estado["matricula_marca"] = (matricula.name, matricula.size)
+        except Exception as error:
+            st.error(f"No se pudo leer el horario: {error}")
+    if estado.get("mi_horario"):
+        st.success("Horario del semestre guardado.")
+        mostrar_horario(estado["mi_horario"])
+        if st.button("Quitar mi horario", icon=":material/close:"):
+            estado.pop("mi_horario")
+            estado.pop("matricula_marca", None)
+            estado["matricula_version"] = estado.get("matricula_version", 0) + 1
+            st.rerun()
+
+# --- Mi cuenta ---
+with panel("Mi cuenta", "lista"):
+    st.caption("Tu avance se guarda solo. Si quieres, puedes borrar de la nube tus notas, tu horario y tus grupos.")
+    if st.button("Borrar mis datos de la nube y salir", icon=":material/delete:"):
+        try:
+            borrar_mis_datos()
+        except ValueError as error:
+            st.error(str(error))
 
 # --- Resumen ---
 plan = estado.get("plan")
