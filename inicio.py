@@ -4,7 +4,7 @@ from pathlib import Path
 import streamlit as st
 
 from estilo import encabezado, metricas, panel
-from logica.lector_libreta import leer_libreta
+from logica.lector_libreta import leer_datos_estudiante, leer_libreta
 from logica.lector_plan import leer_malla, leer_plan
 from logica.progreso import crear_progreso, leer_progreso
 from logica.utilidades import detectar_malla
@@ -39,6 +39,7 @@ with panel("Retomar mi progreso guardado", "subir"):
                 estado[f"w_sim_{anio}"] = codigos
             if progreso["libreta"] is not None:
                 estado["libreta"] = progreso["libreta"]
+                estado.pop("datos_estudiante", None)  # el progreso no guarda DNI ni C.U.I.
             if progreso["mi_horario"] is not None:
                 estado["mi_horario"] = progreso["mi_horario"]
             if progreso["plan_archivo"] and (RUTA_PLANES / progreso["plan_archivo"]).exists():
@@ -56,16 +57,19 @@ with panel("Tu nombre", "grupo"):
 
 # --- 1. Libreta ---
 with panel("1. Tu libreta de notas", "libro"):
-    st.caption("Se procesa solo en memoria: no se guarda y no se lee tu DNI.")
+    st.caption("Se procesa solo en memoria y no se guarda. Tu C.U.I., nombre y DNI salen de la libreta "
+               "para la cabecera del horario que descargues.")
     pdf = st.file_uploader("Sube tu libreta (PDF)", type="pdf", key="w_libreta")
     if pdf and estado.get("libreta_marca") != (pdf.name, pdf.size):
         try:
             estado["libreta"] = leer_libreta(pdf)
+            estado["datos_estudiante"] = leer_datos_estudiante(pdf)
             estado["libreta_marca"] = (pdf.name, pdf.size)
             # una libreta nueva decide la malla; luego la persona puede corregirla
             estado["malla_anio"] = estado["w_malla"] = detectar_malla(estado["libreta"]["codigo"].iloc[0]) or 2025
         except Exception as error:
             estado.pop("libreta", None)
+            estado.pop("datos_estudiante", None)
             st.error(f"No se pudo leer la libreta: {error}")
     libreta = estado.get("libreta")
     if libreta is not None:

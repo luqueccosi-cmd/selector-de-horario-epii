@@ -1,4 +1,4 @@
-"""Lee la libreta de notas en PDF. No lee ni guarda el DNI: solo las filas de cursos."""
+"""Lee la libreta de notas en PDF: las filas de cursos y los datos de la cabecera (C.U.I., nombre, DNI)."""
 import re
 
 import pandas as pd
@@ -30,6 +30,24 @@ def arreglar_tildes(texto):
         return datos.decode("utf-8")
     except UnicodeError:
         return texto  # no estaba roto
+
+
+def datos_desde_texto(texto):
+    """Busca en el texto de la cabecera el C.U.I., el nombre y el DNI (vacío lo que no encuentre)."""
+    # La cabecera tiene una línea "20210000 APELLIDO/APELLIDO, NOMBRES" y otra con "DNI 12345678"
+    alumno = re.search(r"^(\d{8})\s+([^\d\n]+,[^\d\n]+)$", texto, re.MULTILINE)
+    dni = re.search(r"\bDNI\s+(\d{8})\b", texto)
+    return {
+        "cui": alumno.group(1) if alumno else "",
+        "nombre": arreglar_tildes(alumno.group(2).strip()) if alumno else "",
+        "dni": dni.group(1) if dni else "",
+    }
+
+
+def leer_datos_estudiante(archivo):
+    """Recibe el PDF de la libreta y devuelve un diccionario con cui, nombre y dni."""
+    with pdfplumber.open(archivo) as pdf:
+        return datos_desde_texto(pdf.pages[0].extract_text() or "")
 
 
 def leer_libreta(archivo):

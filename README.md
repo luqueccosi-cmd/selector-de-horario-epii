@@ -49,7 +49,7 @@ Detalle en [`docs/resumen_librerias.md`](docs/resumen_librerias.md).
 
 ## Privacidad
 
-- La libreta se procesa en memoria: no se guarda y **no se lee el DNI**.
+- La libreta se procesa en memoria y no se guarda. El C.U.I., el nombre y el DNI de la cabecera solo se usan para el Excel del horario y no van en el archivo de progreso.
 - No hay cuentas ni base de datos: no se guarda nada en el servidor.
 - `datos/privado/` y los PDF están en `.gitignore`: **no subir libretas reales** al repositorio.
 - El progreso (notas, malla y horario elegido) se descarga como archivo `mi_progreso_epii.json` y se vuelve a subir cuando se quiere retomar.

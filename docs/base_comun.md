@@ -21,4 +21,4 @@ Lee los tres tipos de archivo (mallas, plan de funcionamiento y libreta) y los c
 2. **¿Cómo saben la hora de fin de una clase?** Cada grupo ocupa 2 filas: la primera tiene el inicio y la segunda el fin.
 3. **¿Por qué las tildes salían mal?** El PDF guarda el texto en UTF-8 pero se lee como otra codificación; lo reconvertimos a bytes y lo decodificamos bien.
 4. **¿Qué es `session_state`?** La memoria de la sesión: Streamlit vuelve a ejecutar el código en cada clic y esto conserva los datos.
-5. **¿Guardan el DNI?** No. Solo se toman las líneas que coinciden con el formato de un curso y todo queda en memoria.
+5. **¿Guardan el DNI?** No. Se lee de la cabecera de la libreta solo para ponerlo en el Excel del horario, queda en la memoria de la sesión y se borra al salir. El archivo de progreso no lo incluye.

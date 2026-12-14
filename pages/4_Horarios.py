@@ -119,9 +119,10 @@ if resultado:
         if izquierda.button("Usar este horario (para el Inicio y Horas libres)", icon=":material/check:"):
             st.session_state["mi_horario"] = horario
             st.success("Horario guardado.")
-        with derecha.popover("Descargar en Excel", icon=":material/download:"):
-            st.caption("Opcionales: salen en la cabecera del archivo, igual que en tu matrícula. No se guardan.")
-            cui = st.text_input("C.U.I.", key="w_cui")
-            dni = st.text_input("DNI", key="w_dni")
-            st.download_button("Descargar", exportar_excel(horario, st.session_state.get("nombre", ""), cui, dni),
-                               "mi_horario.xlsx", icon=":material/download:", type="primary")
+        # C.U.I., nombre y DNI salen de la libreta que se subió (si no hay, la cabecera va vacía)
+        datos = st.session_state.get("datos_estudiante", {})
+        derecha.download_button(
+            "Descargar en Excel",
+            exportar_excel(horario, datos.get("nombre") or st.session_state.get("nombre", ""),
+                           datos.get("cui", ""), datos.get("dni", "")),
+            "mi_horario.xlsx", icon=":material/download:", type="primary")
