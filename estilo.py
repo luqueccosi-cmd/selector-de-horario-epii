@@ -125,6 +125,7 @@ h1 {{ font-weight: 700; }}
 [class*="st-key-herr_"] {{ position: relative; background: white; border: 1px solid #E9E5DA; border-radius: 14px;
     box-shadow: 0 2px 10px rgba(23,52,95,.05); transition: box-shadow .15s, transform .15s; }}
 [class*="st-key-herr_"]:hover {{ box-shadow: 0 8px 20px rgba(23,52,95,.13); transform: translateY(-2px); }}
+[class*="st-key-herr_"] div {{ position: static !important; }}  /* así el enlace se estira sobre la tarjeta */
 [class*="st-key-herr_"] a {{ position: absolute; inset: 0; opacity: 0; z-index: 5; }}
 .herr {{ display: flex; align-items: center; gap: 14px; padding: 16px 18px; }}
 .herr .caja {{ width: 46px; height: 46px; border-radius: 12px; background: #EAF0F8; color: {AZUL};
@@ -163,7 +164,8 @@ h1 {{ font-weight: 700; }}
 .datos .f svg {{ color: {DORADO}; }}
 .datos .f b {{ margin-left: auto; color: {AZUL}; }}
 .st-key-proximas {{ position: relative; }}
-.st-key-proximas a {{ position: absolute; top: 12px; right: 18px; z-index: 5; color: {DORADO} !important; font-size: .85rem; }}
+.st-key-proximas div {{ position: static !important; }}
+.st-key-proximas a {{ position: absolute; top: 12px; right: 18px; width: auto !important; z-index: 5; color: {DORADO} !important; font-size: .85rem; }}
 .st-key-proximas a * {{ color: #E3C478 !important; }}
 
 /* ---------- Menú lateral claro ---------- */
