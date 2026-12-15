@@ -83,10 +83,10 @@ with panel("3. Plan de funcionamiento", "calendario"):
 # --- 4. Horario del semestre ---
 with panel("4. Mi horario de este semestre", "calendario"):
     st.caption("Guárdalo una vez y se usa en el Inicio, en «Horas libres» y en tu grupo. Sube el PDF de tu "
-               "matrícula, o ármalo en «Horarios» y pulsa «Guardar como mi horario del semestre». "
+               "matrícula (también sirve una foto o captura), o ármalo en «Horarios» y pulsa «Guardar como mi horario del semestre». "
                "¿Te equivocaste? Elige otro: el nuevo reemplaza al anterior.")
     # la llave cambia al quitar el horario, para vaciar el cargador y poder subir el mismo PDF
-    matricula = st.file_uploader("Horario de la matrícula (PDF)", type="pdf",
+    matricula = st.file_uploader("Horario de la matrícula (PDF o foto)", type=["pdf", "png", "jpg", "jpeg"],
                                  key=f"w_matricula_{estado.get('matricula_version', 0)}")
     if matricula is None:
         estado.pop("matricula_marca", None)  # permite volver a elegir el mismo PDF

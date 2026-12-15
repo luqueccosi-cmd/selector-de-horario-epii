@@ -1,11 +1,16 @@
 """Módulo 5: horas en que todos los integrantes del grupo están libres."""
+import difflib
+import io
 import re
+from functools import lru_cache
+from pathlib import Path
 
 import openpyxl
 import pandas as pd
 import pdfplumber
 
 from logica.horarios import FRANJAS_MATRICULA
+from logica.ocr_horario import celdas_desde_imagen, imagen_desde_bytes
 from logica.utilidades import DIAS, hora_a_minutos, minutos_a_hora, quitar_tildes
 
 PASO = 10                         # cada franja dura 10 minutos
@@ -45,11 +50,30 @@ def ocupadas_desde_excel(archivo):
 
 
 def celdas_desde_pdf(archivo):
-    """Lee el PDF 'Horario Personalizado' de la matrícula y devuelve [(dia, inicio, fin, texto de la celda)].
+    """Lee el horario de la matrícula (PDF, foto o PDF hecho de una foto): [(dia, inicio, fin, texto de la celda)].
 
-    Cada clase es una celda de la tabla: su altura dice cuántas franjas ocupa.
+    Si el PDF trae texto y tabla se leen directo; si es una foto, se lee con OCR (ocr_horario.py).
     No lee el nombre, el C.U.I. ni el DNI.
     """
+    if isinstance(archivo, (str, Path)):
+        datos = Path(archivo).read_bytes()
+    else:
+        datos = archivo.getvalue() if hasattr(archivo, "getvalue") else archivo.read()
+    return list(_leer_horario(datos))
+
+
+@lru_cache(maxsize=16)  # Streamlit repite el código en cada clic: así el OCR no se vuelve a hacer
+def _leer_horario(datos):
+    try:
+        if datos[:4] != b"%PDF":
+            raise ValueError("es una imagen")
+        return tuple(_celdas_de_tabla(io.BytesIO(datos)))
+    except Exception:  # sin tabla (foto) o sin texto: se lee la imagen con OCR
+        return tuple(celdas_desde_imagen(imagen_desde_bytes(datos)))
+
+
+def _celdas_de_tabla(archivo):
+    """PDF con texto: cada clase es una celda de la tabla y su altura dice cuántas franjas ocupa."""
     with pdfplumber.open(archivo) as pdf:
         pagina = pdf.pages[0]
         tablas = pagina.find_tables()
@@ -89,6 +113,15 @@ def clases_desde_pdf(archivo):
     return [(dia, inicio, fin) for dia, inicio, fin, _ in celdas_desde_pdf(archivo)]
 
 
+def _clave_parecida(curso, letra, grupos):
+    """Si el OCR escribió casi igual un curso ya visto (sin tilde, una palabra menos), usa su misma clave."""
+    limpio = re.sub(r"[^A-Z0-9 ]", "", quitar_tildes(curso).upper())
+    for otro, otra_letra in grupos:
+        if otra_letra == letra and difflib.SequenceMatcher(None, limpio, otro).ratio() >= 0.8:
+            return (otro, otra_letra)
+    return (limpio, letra)
+
+
 def horario_desde_pdf(archivo):
     """Convierte el PDF de la matrícula en un horario como los del módulo 4 (cursos con sus bloques)."""
     grupos = {}
@@ -96,7 +129,8 @@ def horario_desde_pdf(archivo):
         texto = " ".join(texto.split())  # la celda trae el nombre partido en varias líneas
         partes = re.fullmatch(r"(.*?)\s*\((.*)\)\s*Grupo\s+(\w+)", texto)
         curso, aula, letra = partes.groups() if partes else (texto, "SIN AULA", "")
-        grupo = grupos.setdefault((curso, letra), {"curso": curso, "grupo": letra, "docente": "", "bloques": []})
+        clave = _clave_parecida(curso, letra, grupos)
+        grupo = grupos.setdefault(clave, {"curso": curso, "grupo": letra, "docente": "", "bloques": []})
         grupo["bloques"].append((dia, inicio, fin, aula))
     return list(grupos.values())
 

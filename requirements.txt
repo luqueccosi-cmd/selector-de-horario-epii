@@ -7,3 +7,5 @@ plotly
 pdfplumber
 openpyxl
 requests
+rapidocr
+onnxruntime

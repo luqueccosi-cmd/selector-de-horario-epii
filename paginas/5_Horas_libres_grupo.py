@@ -69,7 +69,7 @@ def cargar_a_mano():
     """Un bloque por integrante para subir o marcar su horario. Devuelve (nombres, ocupadas)."""
     nombres, ocupadas = [], []
     HORAS = [f"{h:02d}:00" for h in range(7, 21)]
-    opciones = ["Subir horario (PDF o Excel)", "Marcar a mano"]
+    opciones = ["Subir horario (PDF, foto o Excel)", "Marcar a mano"]
     if "mi_horario" in st.session_state:
         opciones.insert(0, "Usar mi horario del semestre")
 
@@ -84,11 +84,11 @@ def cargar_a_mano():
                     if forma.startswith("Usar"):
                         libres = ocupadas_desde_horario(st.session_state["mi_horario"])
                     elif forma.startswith("Subir"):
-                        archivo = st.file_uploader("Horario de la matrícula (PDF) o Excel de la app", type=["pdf", "xlsx"],
-                                                   key=f"archivo_{i}")
+                        archivo = st.file_uploader("Horario de la matrícula (PDF o foto) o Excel de la app",
+                                                   type=["pdf", "png", "jpg", "jpeg", "xlsx"], key=f"archivo_{i}")
                         if archivo is None:
                             libres = None
-                        elif archivo.name.lower().endswith(".pdf"):
+                        elif not archivo.name.lower().endswith(".xlsx"):
                             libres = ocupadas_desde_pdf(archivo)
                         else:
                             libres = ocupadas_desde_excel(archivo)
